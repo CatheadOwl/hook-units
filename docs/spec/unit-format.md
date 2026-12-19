@@ -66,7 +66,7 @@ description: "Specification of the unit format v1 — the manifest file, every u
 - 同一份清单内 `id` 唯一。同一台机器上，已登记的清单之间 `id` 也唯一，由注册表在 `apply` 时检查。
 - `overrides` 里的字段覆盖单元的同名字段，只对那一个宿主生效。
 - `scope` 是单元的属性，不是命令的参数。一份清单里可以混有两种作用域的单元；落盘时按作用域分别处理，`project` 作用域需要给出项目目录。
-- `requires.blocking: true` 要求宿主对该事件声明 `capabilities.blocking.guarantee: "guaranteed"`，且事件列在 `capabilities.blocking.events` 中。`requires.cwd: "known"` 要求宿主声明已知的 cwd 来源。能力缺失给出 `capability-unavailable`，不降级为警告。
+- `general` 协议的入口始终要求非空 cwd。`requires.blocking: true` 还要求宿主对该事件声明 `capabilities.blocking.guarantee: "guaranteed"`，且事件列在 `capabilities.blocking.events` 中。`requires.cwd: "known"` 要求宿主声明已知的 cwd 来源。能力缺失给出 `capability-unavailable`，不降级为警告。
 - `deprecated` 在 v1 只产生 `deprecated` 信息结论，不自动删除或改变执行语义。提供方应先发布替代单元并保留迁移窗口。`removeAfter` 是计划移除版本，真正移除字段或单元要走新的格式主版本或明确的兼容性裁定。
 
 ## 4. matcher 的两种写法

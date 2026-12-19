@@ -147,7 +147,7 @@ test("D1 copilot: the five output forms and the envelope", async () => {
 
     // Stop block via exit 2 + stderr: Stop is not in copilot exit2.blocks, so
     // the JSON block form is used instead
-    r = await runCase(profile, "copilot", "Stop", "blockExit2", { hook_event_name: "Stop" }, provider, dump);
+    r = await runCase(profile, "copilot", "Stop", "blockExit2", { hook_event_name: "Stop", cwd: "D:/tmp" }, provider, dump);
     assert.equal(r.exit, 0);
     assert.deepEqual(r.json, { decision: "block", reason: "verify block reason" });
 
@@ -208,7 +208,7 @@ test("D1 gemini-cli: dialect mapping and native names", async () => {
     assert.deepEqual(r.json, { hookSpecificOutput: { hookEventName: "AfterTool", additionalContext: "verify ctx" } });
 
     // Stop block: exit 2 blocks on Stop (AfterAgent) per the profile
-    r = await runCase(profile, "gemini-cli", "Stop", "blockExit2", { hook_event_name: "AfterAgent" }, provider, dump);
+    r = await runCase(profile, "gemini-cli", "Stop", "blockExit2", { hook_event_name: "AfterAgent", cwd: "D:/tmp" }, provider, dump);
     assert.equal(r.exit, 2);
     assert.equal(r.json, null);
     assert.equal(r.stdout, "");
@@ -502,11 +502,11 @@ test("D5 exec never throws: invalid JSON, empty stdin, huge stdin", async (t) =>
   assert.equal(r.stdout, "");
   assert.match(r.stderr, /^\[hook-units\] host stdin is not valid JSON/);
 
-  // empty stdin: still a conclusion (the provider runs with the unit's event)
+  // empty stdin: fail closed because general runtime requires cwd
   r = cli({ home, userHome }, ["exec", "--host", "zcode", "--unit", "verify-probe/post"], "");
   assert.equal(r.code, 0);
-  const j = JSON.parse(r.stdout.trim());
-  assert.deepEqual(j, { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: "verify ctx" } });
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /^\[hook-units\] unknown-cwd/);
 
   // huge stdin (20 MB, well over the 10 MB input cap): terminates with a conclusion
   const huge = "x".repeat(20 * 1024 * 1024);

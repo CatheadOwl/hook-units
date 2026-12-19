@@ -24,7 +24,7 @@ description: "Specification of the host profile v1 — the data file that tells 
 
 ## 3. 能力声明
 
-可选的 `capabilities` 是跨宿主可检查的保证，不记录推测性的功能清单。v1 支持两组能力。
+可选的 `capabilities` 是跨宿主可检查的保证，不记录推测性的功能清单。v1 支持两组能力。只要宿主承载 `general` 协议，`cwd` 能力就必须声明为已知来源并标记 `required: true`。整份能力段仍可省略给只承载 `native` 协议的宿主。
 
 | 字段 | 形状 | 含义 |
 |---|---|---|

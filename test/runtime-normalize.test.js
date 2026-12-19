@@ -322,3 +322,11 @@ test("normalization declares the contract version and copies host capabilities",
   assert.equal(envelope.contractVersion, 1);
   assert.deepEqual(envelope.capabilities, profile.capabilities);
 });
+
+test("normalization rejects an unknown cwd instead of guessing process.cwd", () => {
+  const profile = loadProfile("identity");
+  assert.throws(
+    () => normalizeInput({ hook_event_name: "PreToolUse" }, profile, makeUnit(), ""),
+    /unknown-cwd/,
+  );
+});

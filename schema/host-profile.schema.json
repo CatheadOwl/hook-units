@@ -6,6 +6,17 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["profileVersion", "host", "name", "events", "matcher", "config"],
+  "allOf": [
+    {
+      "if": { "required": ["runtime"] },
+      "then": {
+        "required": ["capabilities"],
+        "properties": {
+          "capabilities": { "required": ["cwd"] }
+        }
+      }
+    }
+  ],
   "properties": {
     "profileVersion": { "const": 1 },
     "host": { "$ref": "#/$defs/segment" },

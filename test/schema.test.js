@@ -174,6 +174,9 @@ test('host profiles expose the v1 capability shape', () => {
   const malformed = clone(zcode)
   malformed.capabilities.blocking.guarantee = 'maybe'
   assert.equal(profileSchema(malformed), false)
+  const missing = clone(zcode)
+  delete missing.capabilities
+  assert.equal(profileSchema(missing), false)
 })
 
 test('every fixture manifest conforms to the manifest schema and passes the hand-written shape check', () => {

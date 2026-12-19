@@ -23,7 +23,7 @@ description: "Specification of the runtime contract v1 — the stdin envelope, e
 |---|---|---|
 | `hook_event_name` | string | 事件名，Claude Code 的写法，例如 `PreToolUse` |
 | `session_id` | string | 会话标识 |
-| `cwd` | string | 当前工作目录 |
+| `cwd` | string | 当前工作目录。`general` 协议必须提供非空值 |
 | `transcript_path` | string | 转录文件路径 |
 | `permission_mode` | string | 权限模式 |
 | `agent_id`、`agent_type` | string | 钩子在子代理里触发时的标识与类型 |
@@ -41,7 +41,7 @@ description: "Specification of the runtime contract v1 — the stdin envelope, e
 }
 ```
 
-`blocking.guarantee` 取 `guaranteed`、`best-effort` 或 `unknown`，`events` 列出能可靠阻断的通用事件。`cwd.source` 说明已知工作目录来自公共信封、宿主原生字段，或未知，`required` 表示宿主在每次调用都应提供它。声明 `requires.blocking` 或 `requires.cwd` 的单元只会落到满足对应能力的宿主，缺少保证时给出 `capability-unavailable` 并拒绝该单元。运行时对 `requires.cwd: "known"` 也会在入口处 fail closed，不用 `process.cwd()` 猜测。
+`blocking.guarantee` 取 `guaranteed`、`best-effort` 或 `unknown`，`events` 列出能可靠阻断的通用事件。`cwd.source` 说明已知工作目录来自公共信封、宿主原生字段，或未知，`required` 表示宿主在每次调用都应提供它。声明 `requires.blocking` 或 `requires.cwd` 的单元只会落到满足对应能力的宿主，缺少保证时给出 `capability-unavailable` 并拒绝该单元。所有 `general` 单元在入口处都要求非空 cwd，缺失时返回 `unknown-cwd`，不会用 `process.cwd()` 猜测。
 
 **事件特有的字段。**
 

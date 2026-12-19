@@ -232,8 +232,23 @@ test("required cwd is accepted only when the profile declares a known source", (
   const ok = validateForHost(unit({ requires: { cwd: "known" } }), "demo", zcode, {});
   assert.equal(codes(ok.verdicts, "capability-unavailable").length, 0);
 
-  const unknown = validateForHost(unit({ requires: { cwd: "known" } }), "demo", synthetic, {});
+  const unknownProfile = {
+    ...synthetic,
+    capabilities: {
+      ...synthetic.capabilities,
+      cwd: { source: "unknown", required: true },
+    },
+  };
+  const unknown = validateForHost(unit({ requires: { cwd: "known" } }), "demo", unknownProfile, {});
   assert.equal(codes(unknown.verdicts, "capability-unavailable").length, 1);
+});
+
+test("every general unit rejects a profile that omits the cwd capability", () => {
+  const profile = { ...zcode, capabilities: undefined };
+  const r = validateForHost(unit(), "demo", profile, {});
+  const verdict = codes(r.verdicts, "capability-unavailable");
+  assert.equal(verdict.length, 1);
+  assert.match(verdict[0].message, /general protocol/);
 });
 
 test("deprecated metadata produces an informational verdict and remains effective", () => {
@@ -276,6 +291,10 @@ const synthetic = {
   },
   matcher: { kind: "anchored-regex", toolNames: "native", invalidRegex: "skip-and-report" },
   tools: { Bash: "run_cmd", Edit: "patch" },
+  capabilities: {
+    blocking: { guarantee: "unknown", events: [] },
+    cwd: { source: "envelope", required: true },
+  },
   config: {
     carriers: { user: { path: "{home}/.synth/hooks.json", hooksPointer: "/hooks", envelope: "dedicated" } },
     layout: { family: "flat", eventsKey: null, requiredFlags: null, fileEnvelope: { required: { version: 1 }, allowed: [] } },
