@@ -61,7 +61,8 @@ runtime contract and does not need to know which host launched it.
 
 The installed carrier entry is always an invocation of the form
 `node <entry> exec --host <host> --unit <id>`. See [`docs/spec/`](docs/spec/)
-for the manifest, runtime, host-profile, CLI, and reconciliation contracts.
+for the manifest, runtime, compatibility, host-profile, CLI, and reconciliation
+contracts.
 
 ## SDK boundary
 
