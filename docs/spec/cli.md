@@ -41,17 +41,24 @@ description: "Specification of the hook-units CLI v1 — commands, flags, defaul
 
 ## 4. `--json` 的形状
 
-- `plan`、`apply`、`remove`，以及 `plan` 与 `apply` 读不出清单时：`{ "schema": <编号>, "verdicts": [结论…], "changes": [变更…], "conflicts": [冲突…] }`。三份报告按命令各带一个编号：`hook-units/plan-report@1`、`hook-units/apply-report@1`、`hook-units/remove-report@1`（the report is versioned for orchestration clients）；读不出清单的报告带同一个编号。`remove` 以注册表为准、不读清单，报告恒带号。
-- `check`：`{ "verdicts": [结论…] }`，没有后两项。
+所有面向编排器的 JSON 报告都有统一的 envelope。公共字段是 `schema`、`operation`、`status`、`manifests`、`requestedTargets`、`effectiveTargets`、`skippedTargets` 与 `verdicts`。`status` 取 `ok` 或 `error`，表示报告协议本身是否成功生成，命令结果中的领域失败仍由 verdicts 与进程退出码表达。`manifests` 是本次请求涉及的绝对清单路径数组。目标项形如 `{ "host": "zcode", "scope": "user", "project": null }`，`project` 作用域填绝对路径。`converge` 的无筛选请求用 `host: "*"` 或 `scope: "*"` 表示请求的通配范围。跳过项再带一个非空的 `reason`。
+
+`requestedTargets` 是命令解析后的目标请求，包含命令行参数、配置缺省值与 `converge` 的筛选范围。`effectiveTargets` 是实际交给落盘或只读扫描的目标范围，操作保留全范围扫描时可以使用 `*`。`skippedTargets` 是请求范围内没有处理的具体目标，并且必须说明原因。未选中的登记项、写入安全闸拒绝的目标与其它未处理目标不能从报告中消失。
+
+报告在输出前由生产代码按 `schema/cli-report.schema.json` 的规则校验。报告自身形状错误时输出 `hook-units/error-report@1`，`error.code` 为 `protocol-error`，并在 `error.message` 中说明 `report-invalid` 的具体字段。调用方遇到缺字段、错误类型或无法识别的 schema 时必须把它当成协议错误，不能把它解释成空结果。
+
+- `plan`、`apply`、`remove`，以及 `plan` 与 `apply` 读不出清单时，报告带 `hook-units/plan-report@1`、`hook-units/apply-report@1` 或 `hook-units/remove-report@1`，并包含 `changes` 与 `conflicts`。`remove` 以注册表为准，不读清单，报告恒带号。
+- `check`：报告带 `hook-units/check-report@1`，包含 `verdicts` 与统一目标字段。
 - 结论：`{ "unit", "host", "level", "code", "message" }`，取值见单元格式规范第 6 节。converge 另有两个该词表之外的 error 级结论码：`manifest-missing`（登记项记录的清单文件不在了）与 `manifest-unreadable`（在但读不出来或解析不了）；`unit` 装清单路径，`host` 为 `*`。
 - 变更：`{ "unit", "host", "scope", "action" }`，`action` 取 `add`、`update`、`remove`、`keep`。`changes` 只列真正写上盘的变更：一轮里某份载体的写入被复读守卫拒绝（`race` 冲突）时，本轮为该载体记下的变更全部撤回，输出里只剩那条 `race` 冲突。
 - 冲突：`{ "unit", "host", "scope", "kind", "message" }`。
-- `converge`：`{ "schema": "hook-units/converge-report@1", "verdicts": [整轮级结论…], "results": [登记项结果…], "summary": { "installs", "withErrors", "withConflicts", "exitCode" } }`。`verdicts` 只装整轮级的结论（`write-refused`、`lock-busy`；安全闸或写锁被拦时 `results` 为空、`summary.installs` 为 0）。`results` 每项是身份字段加 `apply` 对一份清单的那套形状：`{ "manifest", "scope", "project"?, "hosts", "verdicts", "changes", "conflicts" }`，`hosts` 是登记项记录的宿主；`manifest-missing` / `manifest-unreadable` 装在该登记项的 `verdicts` 里，它的 `changes` 与 `conflicts` 为空。`summary` 给编排器映射注意力用：`installs` 是处理的登记项数，`withErrors` 是有 error 级结论的登记项数，`withConflicts` 是有冲突的登记项数，`exitCode` 与进程退出码一致。注册表为空（或筛选后没有命中的登记项）是干净空转：`results` 为空、`installs` 为 0、退出码 0，不是错误。
-- `list`：`{ "schema": "hook-units/list-report@1", "rows": [...] }`，逐单元一行，含 `desired`（在不在已登记的清单里）、`live`（载体里的条目）、`base`（回执里有没有）、`state`。`state` 在判定表词汇（`keep`、`add`、`update`、`remove`、`recovery`、`pristine`、`nothing`、`duplicate`、`edited-conflict`）之外还有一个值 `unregistered`：条目在载体里、解析得出本系统身份（`exec --host <宿主> --unit <id>`），但该宿主与作用域没有对应的登记项。这样的行 `desired` 为假、`live` 为真，`note` 给出处置提示——重新应用声明它的清单以再登记，或经宿主自己的界面撤掉它（`remove` 以注册表为准，够不到未登记的条目）。孤儿扫描只看 `list` 点得到名的载体：目标宿主的 user 载体、`--scope project` 点名的项目载体，以及全部作用域都列出时各登记项目录的项目载体。孤儿是陈述不是失败：`list` 只读，退出码不因孤儿改变，除用法与注册表错误外恒为 0。
+- `converge`：`hook-units/converge-report@1` 另外包含 `results` 与 `summary`。`verdicts` 只装整轮级的结论。`results` 每项是 `{ "manifest", "scope", "project"?, "hosts", "verdicts", "changes", "conflicts" }`。`summary` 包含 `installs`、`withErrors`、`withConflicts` 与 `exitCode`。注册表为空或筛选后没有命中的登记项是干净空转。
+- `list`：`hook-units/list-report@1` 另外包含 `rows`。逐单元一行必须含 `unit`、`host`、`scope`、布尔型 `desired`、`live`、`base` 与字符串型 `state`。生产者在输出前校验每一行，调用方不得把缺字段的行当成空列表。
+- 所有命令的 `--json` 用法错误、未知命令和未捕获内部错误都输出 `hook-units/error-report@1`，形如 `{ "schema": "hook-units/error-report@1", "operation": "apply", "status": "error", "manifests": [], "requestedTargets": [], "effectiveTargets": [], "skippedTargets": [], "verdicts": [], "error": { "code": "usage-error", "message": "..." } }`。运行时 `exec` 继续使用宿主运行时协议，不把 provider 输出包装成 CLI 报告。
 
 ## 5. 运行时入口的约定
 
-`converge` and `list` are orchestration-facing commands, and the `plan`, `apply`, and `remove` reports are versioned for orchestration clients.五份 JSON 报告都带 `schema` 编号。编排器把编号钉在自己的桥上，认不出的编号一律算失败、不猜；加字段不换号，改名或改含义才换号。
+`converge` and `list` are orchestration-facing commands, and the `check`, `plan`, `apply`, and `remove` reports are versioned for orchestration clients。所有 CLI 报告都带 `schema` 编号。编排器把编号钉在自己的桥上，认不出的编号一律算失败、不猜；加字段不换号，改名或改含义才换号。
 
 - 只读三个文件：注册表、清单、宿主档案。不写任何东西。
 - 内部出错不得抛出未捕获的异常。按单元的 `onError` 给宿主结论，并在标准错误上留一行 `[hook-units]` 开头的说明。

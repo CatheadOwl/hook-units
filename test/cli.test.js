@@ -110,6 +110,25 @@ test('an unknown command or flag exits 1 with the usage', (t) => {
   assert.match(flag.stderr, /--force/)
 })
 
+test('all CLI --json usage errors use the versioned error envelope', (t) => {
+  const homes = tempHomes(t)
+  const unknown = hookUnits(['deploy', '--json'], homes)
+  assert.equal(unknown.status, 1)
+  const unknownBody = JSON.parse(unknown.stdout)
+  assert.equal(unknownBody.schema, 'hook-units/error-report@1')
+  assert.equal(unknownBody.operation, 'cli')
+  assert.equal(unknownBody.status, 'error')
+  assert.equal(unknownBody.error.code, 'unknown-command')
+
+  const usage = hookUnits(['check', manifest, '--force', '--json'], homes)
+  assert.equal(usage.status, 1)
+  const usageBody = JSON.parse(usage.stdout)
+  assert.equal(usageBody.schema, 'hook-units/error-report@1')
+  assert.equal(usageBody.operation, 'check')
+  assert.equal(usageBody.error.code, 'usage-error')
+  assert.match(usageBody.error.message, /force/)
+})
+
 test('profile prints a host profile and rejects an unknown host', (t) => {
   const homes = tempHomes(t)
   const ok = hookUnits(['profile', HOST, '--json'], homes)
@@ -214,6 +233,9 @@ test('a broken manifest makes the whole run write nothing', (t) => {
   assert.equal(r.status, 1)
   const codes = JSON.parse(r.stdout).verdicts.map((v) => v.code)
   assert.ok(codes.includes('schema-invalid'), `expected schema-invalid, got ${codes.join(', ')}`)
+  const brokenBody = JSON.parse(r.stdout)
+  assert.deepEqual(brokenBody.effectiveTargets, [])
+  assert.deepEqual(brokenBody.skippedTargets, [{ host: HOST, scope: 'user', project: null, reason: 'schema-invalid' }])
   assert.deepEqual([file, receipt, registry].map((f) => readFileSync(f)), before, 'carrier, receipt and registry are byte-identical')
 })
 
@@ -238,11 +260,18 @@ test('remove works after the manifest file is gone or broken', (t) => {
   assert.equal(hookUnits(['apply', copy, '--host', HOST, '--json'], homes).status, 1)
 })
 
-test('check prints only verdicts in --json (cli spec section 4)', (t) => {
+test('check reports the strict JSON envelope in --json (cli spec section 4)', (t) => {
   const homes = tempHomes(t)
   const r = hookUnits(['check', manifest, '--host', HOST, '--json'], homes)
   assert.equal(r.status, 0, r.stderr)
-  assert.deepEqual(Object.keys(JSON.parse(r.stdout)), ['verdicts'])
+  const body = JSON.parse(r.stdout)
+  assert.equal(body.schema, 'hook-units/check-report@1')
+  assert.equal(body.operation, 'check')
+  assert.equal(body.status, 'ok')
+  assert.deepEqual(body.requestedTargets, [{ host: HOST, scope: 'user', project: null }])
+  assert.deepEqual(body.effectiveTargets, body.requestedTargets)
+  assert.deepEqual(body.skippedTargets, [])
+  assert.ok(Array.isArray(body.verdicts))
 })
 
 test('plan, apply and remove reports carry their schema ids, also when a manifest is unreadable (cli spec section 4)', (t) => {
@@ -250,8 +279,11 @@ test('plan, apply and remove reports carry their schema ids, also when a manifes
   const planned = hookUnits(['plan', manifest, '--host', HOST, '--json'], homes)
   assert.equal(planned.status, 0, planned.stderr)
   const planBody = JSON.parse(planned.stdout)
-  assert.deepEqual(Object.keys(planBody).sort(), ['changes', 'conflicts', 'schema', 'verdicts'])
+  assert.deepEqual(Object.keys(planBody).sort(), [
+    'changes', 'conflicts', 'effectiveTargets', 'manifests', 'operation', 'requestedTargets', 'schema', 'skippedTargets', 'status', 'verdicts',
+  ])
   assert.equal(planBody.schema, 'hook-units/plan-report@1')
+  assert.equal(planBody.status, 'ok')
 
   const applied = hookUnits(['apply', manifest, '--host', HOST, '--json'], homes)
   assert.equal(applied.status, 0, applied.stderr)
@@ -266,6 +298,7 @@ test('plan, apply and remove reports carry their schema ids, also when a manifes
   assert.equal(unreadable.status, 1)
   const broken = JSON.parse(unreadable.stdout)
   assert.equal(broken.schema, 'hook-units/apply-report@1', 'an unreadable manifest keeps the report id')
+  assert.equal(broken.status, 'ok')
   assert.deepEqual(broken.changes, [])
   const planBroken = hookUnits(['plan', path.join(fixtures, 'broken.json'), '--host', HOST, '--json'], homes)
   assert.equal(planBroken.status, 1)
@@ -347,6 +380,8 @@ test('writes outside the temp directory are refused without --allow-real-carrier
   assert.equal(refused.status, 1)
   const body = JSON.parse(refused.stdout)
   assert.equal(body.verdicts[0].code, 'write-refused')
+  assert.deepEqual(body.effectiveTargets, [])
+  assert.deepEqual(body.skippedTargets, [{ host: HOST, scope: 'user', project: null, reason: 'write-refused' }])
   assert.match(body.verdicts[0].message, /--allow-real-carriers/)
   assert.deepEqual(body.changes, [])
   assert.equal(existsSync(realStyleCarrier), false, 'nothing was written')

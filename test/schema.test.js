@@ -10,12 +10,14 @@ import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 
 import { validateManifestShape } from '../lib/validate.js'
+import { validateReport } from '../lib/report.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ajv = new Ajv2020({ allErrors: true, strict: false })
 const readJson = (rel) => JSON.parse(readFileSync(path.join(root, rel), 'utf8'))
 const manifestSchema = compile('schema/hook-units.schema.json')
 const profileSchema = compile('schema/host-profile.schema.json')
+const reportSchema = compile('schema/cli-report.schema.json')
 
 function compile(rel) {
   return ajv.compile(readJson(rel))
@@ -79,6 +81,39 @@ function mutationsOf(manifest) {
 test('the shipped schemas compile as draft 2020-12', () => {
   assert.equal(typeof manifestSchema, 'function')
   assert.equal(typeof profileSchema, 'function')
+  assert.equal(typeof reportSchema, 'function')
+})
+
+test('the report schema and hand-written validator accept a complete report envelope', () => {
+  const report = {
+    schema: 'hook-units/apply-report@1',
+    operation: 'apply',
+    status: 'ok',
+    manifests: ['/tmp/demo.json'],
+    requestedTargets: [{ host: 'zcode', scope: 'user', project: null }],
+    effectiveTargets: [{ host: 'zcode', scope: 'user', project: null }],
+    skippedTargets: [{ host: 'codex', scope: 'user', project: null, reason: 'filtered' }],
+    verdicts: [{ unit: 'demo/unit', host: 'zcode', level: 'info', code: 'trust-required', message: 'trust it' }],
+    changes: [{ unit: 'demo/unit', host: 'zcode', scope: 'user', action: 'add' }],
+    conflicts: [],
+  }
+  assert.equal(reportSchema(report), true, ajv.errorsText(reportSchema.errors))
+  assert.deepEqual(validateReport(report), [])
+})
+
+test('report schema and hand-written validator reject missing row fields', () => {
+  const report = {
+    schema: 'hook-units/list-report@1',
+    operation: 'list',
+    status: 'ok',
+    requestedTargets: [],
+    effectiveTargets: [],
+    skippedTargets: [],
+    verdicts: [],
+    rows: [{ unit: 'demo/unit', host: 'zcode', scope: 'user', desired: true }],
+  }
+  assert.equal(reportSchema(report), false)
+  assert.ok(validateReport(report).some((message) => message.includes('rows[0].live')))
 })
 
 test('every host profile conforms to the profile schema', () => {

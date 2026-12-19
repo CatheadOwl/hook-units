@@ -126,8 +126,12 @@ test('converge re-applies two registered manifests with no changes as all keep',
   const r = hookUnits(['converge', '--host', HOST, '--json'], homes)
   assert.equal(r.status, 0, r.stderr)
   const body = JSON.parse(r.stdout)
-  assert.deepEqual(Object.keys(body).sort(), ['results', 'schema', 'summary', 'verdicts'])
+  assert.deepEqual(Object.keys(body).sort(), [
+    'effectiveTargets', 'manifests', 'operation', 'requestedTargets', 'results', 'schema', 'skippedTargets', 'status', 'summary', 'verdicts',
+  ])
   assert.equal(body.schema, 'hook-units/converge-report@1')
+  assert.equal(body.operation, 'converge')
+  assert.equal(body.status, 'ok')
   assert.deepEqual(body.verdicts, [])
   assert.equal(body.results.length, 2)
   assert.equal(body.results[0].manifest, a)
@@ -217,12 +221,12 @@ test('converge --host only selects installs serving that host', (t) => {
 
   const none = hookUnits(['converge', '--host', 'codex', '--json'], homes)
   assert.equal(none.status, 0, none.stderr)
-  assert.deepEqual(JSON.parse(none.stdout), {
-    schema: 'hook-units/converge-report@1',
-    verdicts: [],
-    results: [],
-    summary: { installs: 0, withErrors: 0, withConflicts: 0, exitCode: 0 },
-  })
+  const noneBody = JSON.parse(none.stdout)
+  assert.equal(noneBody.schema, 'hook-units/converge-report@1')
+  assert.equal(noneBody.status, 'ok')
+  assert.deepEqual(noneBody.requestedTargets, [{ host: 'codex', scope: '*', project: null }])
+  assert.equal(noneBody.results.length, 0)
+  assert.equal(noneBody.skippedTargets.length, 1)
   const both = hookUnits(['converge', '--host', HOST, '--json'], homes)
   assert.equal(both.status, 0, both.stderr)
   assert.equal(JSON.parse(both.stdout).summary.installs, 2)
@@ -232,13 +236,16 @@ test('converge filter flag misuse exits 1 with the usage', (t) => {
   const homes = tempHomes(t)
   const project = hookUnits(['converge', '--project', homes.dir, '--json'], homes)
   assert.equal(project.status, 1)
-  assert.match(project.stderr, /--project needs --scope project/)
+  assert.equal(JSON.parse(project.stdout).error.code, 'usage-error')
+  assert.match(JSON.parse(project.stdout).error.message, /--project needs --scope project/)
   const scope = hookUnits(['converge', '--scope', 'both', '--json'], homes)
   assert.equal(scope.status, 1)
-  assert.match(scope.stderr, /--scope must be "user" or "project"/)
+  assert.equal(JSON.parse(scope.stdout).error.code, 'usage-error')
+  assert.match(JSON.parse(scope.stdout).error.message, /--scope must be "user" or "project"/)
   const host = hookUnits(['converge', '--host', 'nobody', '--json'], homes)
   assert.equal(host.status, 1)
-  assert.match(host.stderr, /unknown host "nobody"/)
+  assert.equal(JSON.parse(host.stdout).error.code, 'usage-error')
+  assert.match(JSON.parse(host.stdout).error.message, /unknown host "nobody"/)
 })
 
 test('converge --dry-run reports the plan and writes nothing', (t) => {
@@ -298,12 +305,12 @@ test('converge on an empty registry is a clean no-op', (t) => {
   const homes = tempHomes(t)
   const r = hookUnits(['converge', '--json'], homes)
   assert.equal(r.status, 0, r.stderr)
-  assert.deepEqual(JSON.parse(r.stdout), {
-    schema: 'hook-units/converge-report@1',
-    verdicts: [],
-    results: [],
-    summary: { installs: 0, withErrors: 0, withConflicts: 0, exitCode: 0 },
-  })
+  const body = JSON.parse(r.stdout)
+  assert.equal(body.schema, 'hook-units/converge-report@1')
+  assert.equal(body.operation, 'converge')
+  assert.equal(body.status, 'ok')
+  assert.deepEqual(body.requestedTargets, [{ host: '*', scope: '*', project: null }])
+  assert.deepEqual(body.results, [])
   assert.equal(existsSync(path.join(homes.units, 'registry.json')), false, 'no registry was created')
 
   const text = hookUnits(['converge'], homes)
@@ -544,5 +551,9 @@ test('the list report carries its schema id', (t) => {
   const homes = tempHomes(t)
   const listed = hookUnits(['list', '--json'], homes)
   assert.equal(listed.status, 0, listed.stderr)
-  assert.deepEqual(JSON.parse(listed.stdout), { schema: 'hook-units/list-report@1', rows: [] })
+  const body = JSON.parse(listed.stdout)
+  assert.equal(body.schema, 'hook-units/list-report@1')
+  assert.equal(body.operation, 'list')
+  assert.equal(body.status, 'ok')
+  assert.deepEqual(body.rows, [])
 })

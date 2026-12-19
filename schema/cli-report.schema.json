@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-units://schema/cli-report.schema.json",
+  "title": "hook-units CLI report envelope",
+  "description": "Versioned machine-readable reports emitted by CLI commands. Semantics are specified in docs/spec/cli.md.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "operation", "status", "manifests", "requestedTargets", "effectiveTargets", "skippedTargets", "verdicts"],
+  "properties": {
+    "schema": {
+      "enum": [
+        "hook-units/error-report@1",
+        "hook-units/check-report@1",
+        "hook-units/plan-report@1",
+        "hook-units/apply-report@1",
+        "hook-units/remove-report@1",
+        "hook-units/list-report@1",
+        "hook-units/converge-report@1"
+      ]
+    },
+    "operation": { "enum": ["check", "plan", "apply", "remove", "list", "converge", "profile", "cli"] },
+    "status": { "enum": ["ok", "error"] },
+    "manifests": { "type": "array", "items": { "type": "string" } },
+    "requestedTargets": { "type": "array", "items": { "$ref": "#/$defs/target" } },
+    "effectiveTargets": { "type": "array", "items": { "$ref": "#/$defs/target" } },
+    "skippedTargets": { "type": "array", "items": { "$ref": "#/$defs/skippedTarget" } },
+    "verdicts": { "type": "array", "items": { "$ref": "#/$defs/verdict" } },
+    "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
+    "conflicts": { "type": "array", "items": { "$ref": "#/$defs/conflict" } },
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+    "results": { "type": "array", "items": { "$ref": "#/$defs/result" } },
+    "summary": { "type": "object" },
+    "error": { "$ref": "#/$defs/error" }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "scope", "project"],
+      "properties": {
+        "host": { "type": "string", "minLength": 1 },
+        "scope": { "enum": ["user", "project", "*"] },
+        "project": { "type": ["string", "null"] }
+      }
+    },
+    "skippedTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "scope", "project", "reason"],
+      "properties": {
+        "host": { "type": "string", "minLength": 1 },
+        "scope": { "enum": ["user", "project", "*"] },
+        "project": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["unit", "host", "level", "code", "message"],
+      "properties": {
+        "unit": { "type": "string" },
+        "host": { "type": "string" },
+        "level": { "enum": ["info", "warning", "error"] },
+        "code": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["unit", "host", "scope", "action"],
+      "properties": {
+        "unit": { "type": "string" },
+        "host": { "type": "string" },
+        "scope": { "enum": ["user", "project"] },
+        "action": { "enum": ["add", "update", "remove", "keep"] }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["unit", "host", "scope", "kind", "message"],
+      "properties": {
+        "unit": { "type": "string" },
+        "host": { "type": "string" },
+        "scope": { "enum": ["user", "project"] },
+        "kind": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["unit", "host", "scope", "desired", "live", "base", "state"],
+      "properties": {
+        "unit": { "type": "string" },
+        "host": { "type": "string" },
+        "scope": { "enum": ["user", "project"] },
+        "desired": { "type": "boolean" },
+        "live": { "type": "boolean" },
+        "base": { "type": "boolean" },
+        "state": { "type": "string" }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["manifest", "scope", "hosts", "verdicts", "changes", "conflicts"],
+      "properties": {
+        "manifest": { "type": "string" },
+        "scope": { "enum": ["user", "project"] },
+        "project": { "type": ["string", "null"] },
+        "hosts": { "type": "array", "items": { "type": "string" } },
+        "verdicts": { "type": "array", "items": { "$ref": "#/$defs/verdict" } },
+        "changes": { "type": "array", "items": { "$ref": "#/$defs/change" } },
+        "conflicts": { "type": "array", "items": { "$ref": "#/$defs/conflict" } }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
