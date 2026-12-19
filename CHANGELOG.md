@@ -2,5 +2,5 @@
 
 ## Unreleased
 
-- Established the self-contained `codebase/` publication surface.
+- Established the self-contained publication surface.
 

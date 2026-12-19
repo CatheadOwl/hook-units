@@ -9,8 +9,8 @@ The runtime has no production dependencies and requires Node.js 22 or newer.
 
 ## Install and run
 
-The repository is currently distributed as source or a locally built tarball.
-There is no published registry package yet. From this directory:
+The package is currently distributed as source or a locally built tarball.
+There is no published registry package yet. From the package root:
 
 ```sh
 npm ci
@@ -79,7 +79,8 @@ runtime contract and does not need to know which host launched it.
 The installed carrier entry is always an invocation of the form
 `node <entry> exec --host <host> --unit <id>`. See [`docs/spec/`](docs/spec/)
 for the manifest, runtime, compatibility, host-profile, CLI, and reconciliation
-contracts.
+contracts. Consumers should start with [`docs/spec/compatibility.md`](docs/spec/compatibility.md)
+when they need to read reports or runtime envelopes.
 
 ## SDK boundary
 

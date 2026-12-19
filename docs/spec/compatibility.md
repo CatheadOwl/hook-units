@@ -62,3 +62,30 @@ hook-units 的跨语言公共边界是子进程加 JSON 的应用协议。它不
 - `protocol-error`、`report-invalid`、退出码和 stderr 的映射
 - 阻断能力不足与 cwd 缺失时的 fail-closed
 - provider 文件替换后的 `contentDigest` 诊断
+
+## 消费者接入步骤
+
+消费者先按 `schema` 或 `contractVersion` 选择 v1 解析器，再校验已知字段的类型和
+operation 专属 payload。未知的可选字段可以保留或忽略，不能把缺字段、类型错误、
+未知 schema 或 payload 不完整解释为空结果。
+
+读取 CLI 报告时至少保留以下信息：
+
+- `operation`、`status` 和 `schema`
+- `manifests`
+- `requestedTargets`、`effectiveTargets`、`skippedTargets`
+- operation 对应的 `changes`、`conflicts`、`rows` 或 `results`
+- `summary`、`verdicts` 以及错误 envelope 中的 `error`
+
+调用方应把 `status: error`、`protocol-error` 和 `report-invalid` 作为失败路径，
+同时保留进程退出码与 stderr 供诊断。`status: ok` 的报告如果携带 `error`，同样应
+视为无效报告。目标集合必须按请求、实际处理和跳过分别展示，不能用空数组推断
+“全部已收敛”。
+
+读取 runtime envelope 时，先确认 `contractVersion: 1`。安全单元声明的
+`capabilities.blocking` 与 `capabilities.cwd` 必须由宿主满足，缺失时应失败关闭。
+`context` 与 `contentDigest` 是可选元数据，不改变 v1 的判定结果。
+
+发布面中的 `test/fixtures/` 提供了最小报告和运行时样本。跨仓消费者应把这些样本
+复制到自己的 CI，至少验证新增可选字段仍被旧解析器接受，以及坏报告不会被当成空
+结果。
