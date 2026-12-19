@@ -9,7 +9,8 @@ The runtime has no production dependencies and requires Node.js 22 or newer.
 
 ## Install and run
 
-The repository is currently distributed as source. From this directory:
+The repository is currently distributed as source or a locally built tarball.
+There is no published registry package yet. From this directory:
 
 ```sh
 npm ci
@@ -19,6 +20,22 @@ node bin/cli.js plan path/to/hook-units.json --host claude-code
 
 The executable is also exposed as `hook-units` when the package is installed
 locally.
+
+For a safe first smoke, keep all state and carriers under a temporary directory.
+The write guard is then satisfied without touching an installed agent's real
+configuration:
+
+```sh
+export HOOK_UNITS_HOME="$(mktemp -d)/state"
+export HOOK_UNITS_USER_HOME="$(mktemp -d)/user"
+node bin/cli.js check test/fixtures/cli/hook-units.json --host claude-code --json
+node bin/cli.js plan test/fixtures/cli/hook-units.json --host claude-code --scope user --json
+node bin/cli.js apply test/fixtures/cli/hook-units.json --host claude-code --scope user --dry-run --json
+```
+
+On PowerShell, set the two variables with `$env:HOOK_UNITS_HOME` and
+`$env:HOOK_UNITS_USER_HOME` before running the same commands. A real carrier
+write always requires the explicit `--allow-real-carriers` flag.
 
 ## Commands
 
