@@ -1,0 +1,62 @@
+{
+  "host": "camel-host",
+  "events": {
+    "SessionStart": { "native": "sessionStart", "target": "source" },
+    "UserPromptSubmit": { "native": "userPromptSubmitted", "target": "prompt" },
+    "PreToolUse": { "native": "preToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "permissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "postToolUse", "target": "tool" },
+    "Stop": { "native": "agentStop", "target": "none" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": {
+        "session_id": "sessionId",
+        "transcript_path": "transcriptPath",
+        "permission_mode": "permissionMode",
+        "prompt_id": "promptId",
+        "agent_id": "agentId",
+        "agent_type": "agentType",
+        "tool_name": "toolName",
+        "tool_input": "toolArgs",
+        "tool_response": "toolResult",
+        "tool_use_id": "toolUseId",
+        "hook_event_name": null
+      },
+      "eventNames": "general",
+      "toolNames": "native",
+      "nativeToolMap": {
+        "bash": "Bash",
+        "powershell": "Bash",
+        "view": "Read",
+        "create": "Write",
+        "edit": "Edit",
+        "grep": "Grep",
+        "glob": "Glob",
+        "web_fetch": "WebFetch",
+        "web_search": "WebSearch"
+      },
+      "profileTools": {
+        "shell": ["Bash"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": true,
+      "hookEventName": "forbidden",
+      "additionalContext": "topLevel",
+      "permissionDecision": "topLevel",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "topLevel:modifiedArgs",
+      "permissionRequest": "topLevel",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": false, "suppressOutput": false },
+      "block": "json",
+      "exit2": { "blocks": ["PreToolUse", "PermissionRequest", "PostToolUseFailure"] },
+      "plainStdoutContext": []
+    }
+  }
+}

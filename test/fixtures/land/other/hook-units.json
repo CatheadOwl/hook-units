@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "provider": "land-b",
+  "units": [
+    {
+      "id": "land-b/prompt-guard",
+      "event": "UserPromptSubmit",
+      "run": ["{provider}/guard.cmd"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "land-b/tool-watch",
+      "event": "PreToolUse",
+      "match": { "pattern": "^Bash$" },
+      "run": ["{node}", "{provider}/watch.mjs"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

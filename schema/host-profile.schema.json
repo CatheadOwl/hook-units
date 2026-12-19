@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-units://schema/host-profile.schema.json",
+  "title": "hook-units host profile",
+  "description": "Everything the validator, the landing engine and the runtime shim need to know about one host. Semantics are specified in docs/spec/host-profile.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profileVersion", "host", "name", "events", "matcher", "config"],
+  "properties": {
+    "profileVersion": { "const": 1 },
+    "host": { "$ref": "#/$defs/segment" },
+    "name": { "type": "string", "minLength": 1 },
+    "verified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieved"],
+      "properties": {
+        "version": { "type": "string" },
+        "retrieved": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "events": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/event" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["native", "target"],
+        "properties": {
+          "native": { "type": "string", "minLength": 1 },
+          "target": { "enum": ["tool", "prompt", "source", "response", "none"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "matcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "toolNames"],
+      "properties": {
+        "kind": { "enum": ["claude", "regex", "anchored-regex"] },
+        "toolNames": { "enum": ["general", "native"] },
+        "invalidRegex": { "enum": ["never-matches", "skip-and-report", "literal-fallback"] }
+      }
+    },
+    "tools": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["carriers", "layout", "entry"],
+      "properties": {
+        "carriers": {
+          "type": "object",
+          "propertyNames": { "enum": ["user", "project"] },
+          "additionalProperties": { "$ref": "#/$defs/carrier" }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["family"],
+          "properties": {
+            "family": { "enum": ["grouped", "flat"] },
+            "eventsKey": { "type": ["string", "null"] },
+            "requiredFlags": { "type": ["object", "null"] },
+            "fileEnvelope": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "properties": {
+                "required": { "type": "object" },
+                "allowed": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "entry": { "$ref": "#/$defs/entry" },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "identity": { "enum": ["invocation-only", "unknown-keys-stripped"] },
+            "trust": { "type": "string" },
+            "failureDefault": { "enum": ["continue", "block"] }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fieldNames", "eventNames", "toolNames"],
+          "properties": {
+            "fieldNames": {
+              "oneOf": [
+                { "const": "claude" },
+                { "type": "object", "additionalProperties": { "type": ["string", "null"] } }
+              ]
+            },
+            "eventNames": { "enum": ["general", "native"] },
+            "toolNames": { "enum": ["general", "native"] },
+            "nativeToolMap": { "type": "object", "additionalProperties": { "type": "string" } },
+            "patchTools": { "type": "array", "items": { "type": "string" } },
+            "patchInputKeys": { "type": "array", "items": { "type": "string" } },
+            "profileTools": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "shell": { "$ref": "#/$defs/toolList" },
+                "read": { "$ref": "#/$defs/toolList" },
+                "edit": { "$ref": "#/$defs/toolList" },
+                "write": { "$ref": "#/$defs/toolList" },
+                "fetch": { "$ref": "#/$defs/toolList" },
+                "search": { "$ref": "#/$defs/toolList" }
+              }
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strict",
+            "hookEventName",
+            "additionalContext",
+            "permissionDecision",
+            "updatedInput",
+            "permissionRequest",
+            "universal",
+            "block",
+            "exit2",
+            "plainStdoutContext"
+          ],
+          "properties": {
+            "strict": { "type": "boolean" },
+            "hookEventName": { "enum": ["required", "optional", "forbidden"] },
+            "additionalContext": { "enum": ["hookSpecificOutput", "topLevel"] },
+            "permissionDecision": { "enum": ["hookSpecificOutput", "topLevel", "topLevel:decision", "unsupported"] },
+            "permissionDecisionValues": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allow": { "type": ["string", "null"] },
+                "deny": { "type": ["string", "null"] },
+                "ask": { "type": ["string", "null"] }
+              }
+            },
+            "unsupportedAsk": { "enum": ["deny", "drop"] },
+            "updatedInput": {
+              "enum": [
+                "hookSpecificOutput",
+                "topLevel:modifiedArgs",
+                "hookSpecificOutput.tool_input",
+                "unsupported"
+              ]
+            },
+            "permissionRequest": { "enum": ["hookSpecificOutput.decision", "topLevel", "unsupported"] },
+            "universal": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "continue": { "type": "boolean" },
+                "stopReason": { "type": "boolean" },
+                "systemMessage": { "type": "boolean" },
+                "suppressOutput": { "type": "boolean" }
+              }
+            },
+            "block": { "enum": ["json", "exit2"] },
+            "exit2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["blocks"],
+              "properties": {
+                "blocks": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+                "unreliablePlatforms": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+              }
+            },
+            "plainStdoutContext": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+            "maxOutputBytes": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "segment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "event": { "type": "string", "pattern": "^[A-Z][A-Za-z]+$" },
+    "toolList": { "type": "array", "items": { "type": "string" } },
+    "keys": { "type": "array", "items": { "type": "string" } },
+    "carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "hooksPointer", "envelope"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "hooksPointer": { "type": "string", "pattern": "^/" },
+        "envelope": { "enum": ["cowritten", "dedicated"] },
+        "admission": { "enum": ["none", "trust"] }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exec", "timeout", "allowedKeys"],
+      "properties": {
+        "type": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["field", "value"],
+          "properties": {
+            "field": { "type": "string" },
+            "value": { "type": "string" }
+          }
+        },
+        "exec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["form", "commandKey"],
+          "properties": {
+            "form": { "enum": ["argv", "shell"] },
+            "commandKey": { "type": "string" },
+            "argsKey": { "type": "string" },
+            "quoting": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "win32": { "enum": ["cmd", "powershell", "cmd+powershell"] },
+                "posix": { "enum": ["sh"] }
+              }
+            }
+          }
+        },
+        "timeout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "unit"],
+          "properties": {
+            "field": { "type": "string" },
+            "unit": { "enum": ["ms", "s"] }
+          }
+        },
+        "timeoutLimits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "defaultMs": { "type": "integer", "minimum": 1 },
+            "minMs": { "type": "integer", "minimum": 1 },
+            "maxMs": { "type": "integer", "minimum": 1 },
+            "byEvent": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "minMs": { "type": "integer", "minimum": 1 },
+                  "maxMs": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "enable": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["field"],
+          "properties": {
+            "field": { "type": "string" }
+          }
+        },
+        "failure": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["field", "block", "blockableEvents"],
+          "properties": {
+            "field": { "type": "string" },
+            "block": { "type": "string" },
+            "blockableEvents": { "type": "array", "items": { "$ref": "#/$defs/event" } }
+          }
+        },
+        "label": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["field"],
+          "properties": {
+            "field": { "type": "string" }
+          }
+        },
+        "allowedKeys": { "$ref": "#/$defs/keys" },
+        "allowedKeysByType": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/keys" }
+        }
+      }
+    }
+  }
+}

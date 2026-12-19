@@ -1,0 +1,47 @@
+{
+  "host": "native-names-host",
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "source" },
+    "UserPromptSubmit": { "native": "BeforeAgent", "target": "prompt" },
+    "PreToolUse": { "native": "BeforeTool", "target": "tool" },
+    "PostToolUse": { "native": "AfterTool", "target": "tool" },
+    "Stop": { "native": "AfterAgent", "target": "none" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "native",
+      "toolNames": "native",
+      "nativeToolMap": {
+        "run_shell_command": "Bash",
+        "write_file": "Write",
+        "replace": "Edit",
+        "read_file": "Read",
+        "web_fetch": "WebFetch",
+        "google_web_search": "WebSearch"
+      },
+      "profileTools": {
+        "shell": ["Bash"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": true,
+      "hookEventName": "required",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "topLevel:decision",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": null },
+      "unsupportedAsk": "deny",
+      "updatedInput": "hookSpecificOutput.tool_input",
+      "permissionRequest": "unsupported",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": true, "suppressOutput": true },
+      "block": "exit2",
+      "exit2": { "blocks": ["PreToolUse", "UserPromptSubmit", "Stop"] },
+      "plainStdoutContext": []
+    }
+  }
+}

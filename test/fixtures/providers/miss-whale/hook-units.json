@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "provider": "miss-whale",
+  "units": [
+    {
+      "id": "miss-whale/user-prompt-submit",
+      "event": "UserPromptSubmit",
+      "run": ["{home}/AppData/Local/Programs/MissWhale/MissWhale.Notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "miss-whale/pre-tool-use",
+      "event": "PreToolUse",
+      "match": {
+        "pattern": "^(?:(Agent|Task|SendMessage|CreateSession|SendToSession|ForkSession)|Bash|(Edit|Write|ApplyPatch|NotebookEdit)|(WebSearch|WebFetch|mcp__.*(search|browser|reader|fetch).*)|(Grep|Glob|Read|ReadSession|ReadTopicResource))$"
+      },
+      "run": ["{home}/AppData/Local/Programs/MissWhale/MissWhale.Notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "miss-whale/permission-request",
+      "event": "PermissionRequest",
+      "run": ["{home}/AppData/Local/Programs/MissWhale/MissWhale.Notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "miss-whale/post-tool-use-failure",
+      "event": "PostToolUseFailure",
+      "run": ["{home}/AppData/Local/Programs/MissWhale/MissWhale.Notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "miss-whale/stop",
+      "event": "Stop",
+      "run": ["{home}/AppData/Local/Programs/MissWhale/MissWhale.Notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

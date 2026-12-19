@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "provider": "land-a",
+  "units": [
+    {
+      "id": "land-a/post-edit",
+      "event": "PostToolUse",
+      "match": { "tools": ["Edit", "Write"] },
+      "run": ["{node}", "{provider}/scripts/edit-hook.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"],
+      "overrides": {
+        "codex": { "timeoutMs": 10000 }
+      }
+    },
+    {
+      "id": "land-a/session-start",
+      "event": "SessionStart",
+      "run": ["{node}", "{provider}/scripts/start-hook.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "land-a/failure-notify",
+      "event": "PostToolUseFailure",
+      "run": ["{provider}/notify.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode", "codex"]
+    }
+  ]
+}

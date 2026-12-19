@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "provider": "cli-fixture",
+  "units": [
+    {
+      "id": "cli-fixture/broken",
+      "event": "PostToolUse",
+      "match": { "tools": ["Edit"], "pattern": "Edit" },
+      "run": ["{node}", "{provider}/noop.mjs"]
+    }
+  ]
+}

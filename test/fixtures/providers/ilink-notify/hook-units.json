@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "provider": "ilink-notify",
+  "units": [
+    {
+      "id": "ilink-notify/ask-user-notify",
+      "event": "PreToolUse",
+      "match": { "pattern": "^AskUserQuestion$" },
+      "run": ["{provider}/ilink-notify.exe", "--arm"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "ilink-notify/ask-user-disarm",
+      "event": "PostToolUse",
+      "match": { "pattern": "^AskUserQuestion$" },
+      "run": ["{provider}/ilink-notify.exe", "--disarm"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "ilink-notify/ask-user-disarm-failure",
+      "event": "PostToolUseFailure",
+      "match": { "pattern": "^AskUserQuestion$" },
+      "run": ["{provider}/ilink-notify.exe", "--disarm"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "ilink-notify/ask-user-disarm-stop",
+      "event": "Stop",
+      "run": ["{provider}/ilink-notify.exe", "--disarm-session"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "provider": "hook-units-probe",
+  "units": [
+    {
+      "id": "hook-units-probe/log-pre",
+      "title": "Probe: record the shape of every PreToolUse payload",
+      "event": "PreToolUse",
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["claude-code", "zcode", "codex"]
+    },
+    {
+      "id": "hook-units-probe/log-post",
+      "title": "Probe: record the shape of every PostToolUse payload",
+      "event": "PostToolUse",
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["claude-code", "zcode", "codex"]
+    },
+    {
+      "id": "hook-units-probe/deny",
+      "title": "Probe: deny a shell command that carries the marker",
+      "event": "PreToolUse",
+      "match": { "tools": ["Bash"] },
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["claude-code", "zcode", "codex"]
+    },
+    {
+      "id": "hook-units-probe/context",
+      "title": "Probe: inject context after reading hook-units-probe-context.txt",
+      "event": "PostToolUse",
+      "match": { "tools": ["Read"] },
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["claude-code", "zcode"]
+    },
+    {
+      "id": "hook-units-probe/context-shell",
+      "title": "Probe: inject context after a shell command that names hook-units-probe-context.txt",
+      "event": "PostToolUse",
+      "match": { "tools": ["Bash"] },
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["claude-code", "zcode", "codex"]
+    },
+    {
+      "id": "hook-units-probe/exit2",
+      "title": "Probe: exit 2 for a shell command that carries the marker",
+      "event": "PreToolUse",
+      "match": { "tools": ["Bash"] },
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"]
+    },
+    {
+      "id": "hook-units-probe/json-block",
+      "title": "Probe: a JSON decision block for a shell command that carries the marker",
+      "event": "PreToolUse",
+      "match": { "tools": ["Bash"] },
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "hook-units-probe/oversize",
+      "title": "Probe: about 40 KB of context when the prompt carries the marker",
+      "event": "UserPromptSubmit",
+      "run": ["{node}", "{provider}/probe.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"]
+    }
+  ]
+}

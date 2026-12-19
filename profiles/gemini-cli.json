@@ -1,0 +1,114 @@
+{
+  "profileVersion": 1,
+  "host": "gemini-cli",
+  "name": "Gemini CLI",
+  "verified": {
+    "version": "google-gemini/gemini-cli main (docs/hooks/reference.md 2026-12-09, packages/core/src/hooks fetched 2026-12-14)",
+    "retrieved": "2026-12-14",
+    "sources": [
+      "https://github.com/google-gemini/gemini-cli/tree/main/packages/core/src/hooks"
+    ]
+  },
+  "events": {
+    "SessionStart": {
+      "native": "SessionStart",
+      "target": "source",
+      "note": "Advisory only: continue and decision are ignored; source compact is not fired (use PreCompress)."
+    },
+    "SessionEnd": {
+      "native": "SessionEnd",
+      "target": "none",
+      "note": "Best effort: the CLI does not wait for this hook and ignores flow-control fields."
+    },
+    "UserPromptSubmit": {
+      "native": "BeforeAgent",
+      "target": "prompt",
+      "note": "decision deny blocks the turn and discards the user message; additionalContext joins the prompt for this turn."
+    },
+    "Stop": {
+      "native": "AfterAgent",
+      "target": "response",
+      "note": "Retry semantics: decision deny rejects the response and forces a retry turn; the response arrives as prompt_response, not last_assistant_message."
+    },
+    "PreToolUse": {
+      "native": "BeforeTool",
+      "target": "tool",
+      "note": "hookSpecificOutput.tool_input merges with and overrides the model arguments; it does not replace them wholesale, so replace semantics of the general contract are not lossless here."
+    },
+    "PostToolUse": {
+      "native": "AfterTool",
+      "target": "tool",
+      "note": "decision deny hides the real tool output and reason replaces it; exit 2 replaces the result content."
+    },
+    "PreCompact": {
+      "native": "PreCompress",
+      "target": "none",
+      "note": "Fired asynchronously, advisory only; no additionalContext injection."
+    }
+  },
+  "matcher": {
+    "kind": "regex",
+    "toolNames": "native",
+    "invalidRegex": "literal-fallback"
+  },
+  "tools": {
+    "Bash": "run_shell_command",
+    "Edit": "replace",
+    "Write": "write_file",
+    "Read": "read_file"
+  },
+  "config": {
+    "carriers": {
+      "user": { "path": "{home}/.gemini/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten" },
+      "project": { "path": "{project}/.gemini/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten", "admission": "trust" }
+    },
+    "layout": {
+      "family": "grouped",
+      "eventsKey": null,
+      "requiredFlags": null,
+      "fileEnvelope": null
+    },
+    "entry": {
+      "type": { "field": "type", "value": "command" },
+      "exec": {
+        "form": "shell",
+        "commandKey": "command",
+        "quoting": { "win32": "powershell", "posix": "sh" }
+      },
+      "timeout": { "field": "timeout", "unit": "ms" },
+      "timeoutLimits": { "defaultMs": 60000 },
+      "enable": null,
+      "failure": null,
+      "label": { "field": "name" },
+      "allowedKeys": ["type", "command", "name", "timeout", "description"]
+    },
+    "facts": { "trust": "fingerprint" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "native",
+      "toolNames": "native",
+      "nativeToolMap": {
+        "run_shell_command": "Bash",
+        "replace": "Edit",
+        "write_file": "Write",
+        "read_file": "Read"
+      }
+    },
+    "output": {
+      "strict": false,
+      "hookEventName": "optional",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "topLevel:decision",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": null },
+      "unsupportedAsk": "deny",
+      "updatedInput": "hookSpecificOutput.tool_input",
+      "permissionRequest": "unsupported",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": true, "suppressOutput": true },
+      "block": "exit2",
+      "exit2": { "blocks": ["PreToolUse", "UserPromptSubmit", "Stop"] },
+      "plainStdoutContext": []
+    }
+  }
+}

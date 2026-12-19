@@ -1,0 +1,147 @@
+{
+  "profileVersion": 1,
+  "host": "antigravity",
+  "name": "Antigravity",
+  "verified": {
+    "version": "draft from official docs (not yet probed on a live host)",
+    "retrieved": "2026-12-17",
+    "sources": [
+      "https://antigravity.google/docs/hooks/"
+    ]
+  },
+  "events": {
+    "SessionStart": {
+      "native": "SessionStart",
+      "target": "none",
+      "note": "Runs once when a new conversation session starts; matcher ignored."
+    },
+    "PreToolUse": {
+      "native": "PreToolUse",
+      "target": "tool",
+      "note": "Fires before a tool executes. User hooks are not fail-closed on non-zero exit; emit exit 0 with {\"decision\": \"deny\", \"reason\": \"...\"} to block."
+    },
+    "PostToolUse": {
+      "native": "PostToolUse",
+      "target": "tool",
+      "note": "Fires after a tool completes; supports replacing tool output in newer versions (App v2.38.0+, CLI v1.5.21+)."
+    },
+    "Stop": {
+      "native": "Stop",
+      "target": "none",
+      "note": "Fires when the execution loop terminates; matcher ignored."
+    }
+  },
+  "matcher": {
+    "kind": "regex",
+    "toolNames": "native",
+    "invalidRegex": "never-matches"
+  },
+  "tools": {
+    "Bash": "run_command",
+    "Read": "read_file",
+    "Write": "write_file",
+    "Edit": "edit_file"
+  },
+  "config": {
+    "carriers": {
+      "user": {
+        "path": "{home}/.gemini/config/hooks.json",
+        "hooksPointer": "/hook-units",
+        "envelope": "cowritten"
+      },
+      "project": {
+        "path": "{project}/.agents/hooks.json",
+        "hooksPointer": "/hook-units",
+        "envelope": "cowritten",
+        "admission": "trust"
+      }
+    },
+    "layout": {
+      "family": "grouped",
+      "eventsKey": null,
+      "requiredFlags": {
+        "enabled": true
+      },
+      "fileEnvelope": null
+    },
+    "entry": {
+      "type": {
+        "field": "type",
+        "value": "command"
+      },
+      "exec": {
+        "form": "shell",
+        "commandKey": "command",
+        "quoting": {
+          "win32": "cmd",
+          "posix": "sh"
+        }
+      },
+      "timeout": {
+        "field": "timeout",
+        "unit": "s"
+      },
+      "timeoutLimits": {
+        "defaultMs": 30000
+      },
+      "enable": null,
+      "failure": null,
+      "label": null,
+      "allowedKeys": [
+        "type",
+        "command",
+        "timeout"
+      ]
+    },
+    "facts": {
+      "identity": "invocation-only",
+      "trust": "workspace trust required in Restricted Mode for .agents/hooks.json",
+      "failureDefault": "continue"
+    }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": {
+        "hook_event_name": "hookEventName",
+        "cwd": "cwd",
+        "session_id": "conversationId",
+        "transcript_path": "transcriptPath",
+        "tool_name": "tool_name",
+        "tool_input": "tool_input"
+      },
+      "eventNames": "native",
+      "toolNames": "native",
+      "nativeToolMap": {
+        "run_command": "Bash",
+        "read_file": "Read",
+        "write_file": "Write",
+        "edit_file": "Edit"
+      }
+    },
+    "output": {
+      "strict": false,
+      "hookEventName": "optional",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "topLevel:decision",
+      "permissionDecisionValues": {
+        "allow": "allow",
+        "deny": "deny",
+        "ask": null
+      },
+      "unsupportedAsk": "deny",
+      "updatedInput": "unsupported",
+      "permissionRequest": "unsupported",
+      "universal": {
+        "continue": false,
+        "stopReason": false,
+        "systemMessage": false,
+        "suppressOutput": false
+      },
+      "block": "json",
+      "exit2": {
+        "blocks": []
+      },
+      "plainStdoutContext": []
+    }
+  }
+}

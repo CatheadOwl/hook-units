@@ -1,0 +1,78 @@
+{
+  "formatVersion": 1,
+  "provider": "orca",
+  "units": [
+    {
+      "id": "orca/post-tool-use",
+      "event": "PostToolUse",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/session-start",
+      "event": "SessionStart",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/user-prompt-submit",
+      "event": "UserPromptSubmit",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/pre-tool-use",
+      "event": "PreToolUse",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/permission-request",
+      "event": "PermissionRequest",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/subagent-start",
+      "event": "SubagentStart",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/subagent-stop",
+      "event": "SubagentStop",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/stop",
+      "event": "Stop",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 10000,
+      "hosts": ["codex"]
+    },
+    {
+      "id": "orca/interrupt",
+      "event": "Interrupt",
+      "protocol": "native",
+      "run": ["C:/fixtures/agent-hooks/codex-hook.cmd"],
+      "timeoutMs": 1000,
+      "hosts": ["codex"]
+    }
+  ]
+}

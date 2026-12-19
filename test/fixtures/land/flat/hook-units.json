@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "provider": "land-e",
+  "units": [
+    {
+      "id": "land-e/watch",
+      "event": "PreToolUse",
+      "match": { "tools": ["Bash"] },
+      "run": ["{node}", "{provider}/watch.mjs"],
+      "timeoutMs": 3000,
+      "hosts": ["copilot"]
+    },
+    {
+      "id": "land-e/bye",
+      "event": "SessionEnd",
+      "run": ["{provider}/bye.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["copilot"]
+    }
+  ]
+}

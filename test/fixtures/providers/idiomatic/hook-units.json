@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "provider": "idiomatic",
+  "units": [
+    {
+      "id": "idiomatic/translate-me",
+      "event": "UserPromptSubmit",
+      "run": ["{node}", "{provider}/hook.mjs"],
+      "timeoutMs": 3000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "profileVersion": 1,
+  "host": "copilot",
+  "name": "GitHub Copilot CLI",
+  "verified": {
+    "version": "official Copilot hooks reference (docs.github.com article API) fetched 2026-12-14",
+    "retrieved": "2026-12-14",
+    "sources": [
+      "https://docs.github.com/en/copilot/reference/hooks-reference"
+    ]
+  },
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "none" },
+    "SessionEnd": {
+      "native": "SessionEnd",
+      "target": "none",
+      "note": "CLI only; /clear dispatches sessionEnd hooks detached while the CLI keeps running."
+    },
+    "UserPromptSubmit": {
+      "native": "UserPromptSubmit",
+      "target": "none",
+      "note": "Command and HTTP hook output is dropped entirely; modifiedPrompt is SDK programmatic hooks only."
+    },
+    "PreToolUse": {
+      "native": "PreToolUse",
+      "target": "tool",
+      "note": "Command hooks fail closed on non-timeout errors and on exit 2; timeouts are always fail open."
+    },
+    "PostToolUse": {
+      "native": "PostToolUse",
+      "target": "tool",
+      "note": "additionalContext contributions are joined with a double newline and capped at 10 KB."
+    },
+    "PostToolUseFailure": {
+      "native": "PostToolUseFailure",
+      "target": "none",
+      "note": "Exit 2 stdout is treated as additionalContext appended to the failure shown to the agent."
+    },
+    "Stop": {
+      "native": "Stop",
+      "target": "none",
+      "note": "decision block forces another turn; at most 8 consecutive block continuations before the CLI overrides the hook."
+    },
+    "SubagentStart": {
+      "native": "SubagentStart",
+      "target": "none",
+      "note": "PascalCase config name unverified (only camelCase subagentStart is documented); built-in general-purpose agent emits neither subagent event."
+    },
+    "SubagentStop": { "native": "SubagentStop", "target": "none" },
+    "PermissionRequest": {
+      "native": "PermissionRequest",
+      "target": "tool",
+      "note": "Copilot CLI only; sandbox-bypass allow never short-circuits the interactive prompt, only deny propagates."
+    },
+    "PreCompact": { "native": "PreCompact", "target": "none" },
+    "Notification": {
+      "native": "Notification",
+      "target": "none",
+      "note": "PascalCase config name unverified (the documented input uses hook_event_name Notification but only camelCase notification is documented as a config key); fire-and-forget, never blocks."
+    }
+  },
+  "matcher": {
+    "kind": "anchored-regex",
+    "toolNames": "general",
+    "invalidRegex": "skip-and-report"
+  },
+  "tools": {},
+  "config": {
+    "carriers": {
+      "user": { "path": "{home}/.copilot/hooks/hook-units.json", "hooksPointer": "/hooks", "envelope": "dedicated" },
+      "project": { "path": "{project}/.github/hooks/hook-units.json", "hooksPointer": "/hooks", "envelope": "dedicated" }
+    },
+    "layout": {
+      "family": "flat",
+      "eventsKey": null,
+      "requiredFlags": null,
+      "fileEnvelope": { "required": { "version": 1 }, "allowed": [] }
+    },
+    "entry": {
+      "type": { "field": "type", "value": "command" },
+      "exec": { "form": "argv", "commandKey": "exec", "argsKey": "args" },
+      "timeout": { "field": "timeoutSec", "unit": "s" },
+      "timeoutLimits": { "defaultMs": 30000, "minMs": 1000 },
+      "enable": null,
+      "failure": null,
+      "label": null,
+      "allowedKeys": [
+        "type",
+        "exec",
+        "args",
+        "bash",
+        "powershell",
+        "command",
+        "cwd",
+        "env",
+        "timeout",
+        "timeoutSec",
+        "matcher"
+      ]
+    },
+    "facts": { "failureDefault": "continue" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "profileTools": {
+        "shell": ["Bash"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": false,
+      "hookEventName": "forbidden",
+      "additionalContext": "topLevel",
+      "permissionDecision": "topLevel",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "topLevel:modifiedArgs",
+      "permissionRequest": "topLevel",
+      "universal": { "continue": false, "stopReason": false, "systemMessage": false, "suppressOutput": false },
+      "block": "json",
+      "exit2": { "blocks": ["PreToolUse", "PermissionRequest"] },
+      "plainStdoutContext": []
+    }
+  }
+}

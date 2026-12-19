@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "provider": "rm-defense",
+  "units": [
+    {
+      "id": "rm-defense/pre-tool-use",
+      "event": "PreToolUse",
+      "match": { "pattern": "^(Bash|mcp__node_repl__js)$" },
+      "run": ["{node}", "{provider}/hooks/zcode-pre-tool-use.mjs"],
+      "timeoutMs": 10000,
+      "onError": "block",
+      "enabled": false,
+      "hosts": ["zcode"]
+    }
+  ]
+}

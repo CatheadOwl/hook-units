@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "provider": "cli-fixture",
+  "units": [
+    {
+      "id": "cli-fixture/context",
+      "event": "PostToolUse",
+      "match": { "tools": ["Edit", "Write"] },
+      "run": ["{node}", "{provider}/context.mjs"],
+      "timeoutMs": 5000
+    },
+    {
+      "id": "cli-fixture/startup",
+      "event": "SessionStart",
+      "run": ["{node}", "{provider}/noop.mjs"]
+    }
+  ]
+}

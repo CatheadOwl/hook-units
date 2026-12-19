@@ -1,0 +1,122 @@
+{
+  "profileVersion": 1,
+  "host": "codex",
+  "name": "Codex CLI",
+  "verified": {
+    "version": "openai/codex main @ a03d1f5990f0 (codex-rs/hooks, 2026-12-11); local codex-cli 0.171.0",
+    "retrieved": "2026-12-16",
+    "sources": [
+      "https://github.com/openai/codex/tree/main/codex-rs/hooks"
+    ]
+  },
+  "events": {
+    "PreModelRequest": { "native": "PreModelRequest", "target": "none" },
+    "PostModelRequest": { "native": "PostModelRequest", "target": "none" },
+    "PreToolUse": { "native": "PreToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "PermissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "PostToolUse", "target": "tool" },
+    "PreCompact": { "native": "PreCompact", "target": "none" },
+    "PostCompact": { "native": "PostCompact", "target": "none" },
+    "SessionStart": { "native": "SessionStart", "target": "none" },
+    "SessionEnd": { "native": "SessionEnd", "target": "none" },
+    "UserPromptSubmit": { "native": "UserPromptSubmit", "target": "none" },
+    "SubagentStart": { "native": "SubagentStart", "target": "none" },
+    "SubagentStop": { "native": "SubagentStop", "target": "none" },
+    "Stop": { "native": "Stop", "target": "none" },
+    "Interrupt": { "native": "Interrupt", "target": "none" }
+  },
+  "matcher": {
+    "kind": "claude",
+    "toolNames": "general",
+    "invalidRegex": "skip-and-report"
+  },
+  "config": {
+    "carriers": {
+      "user": { "path": "{home}/.codex/hooks.json", "hooksPointer": "/hooks", "envelope": "dedicated", "admission": "trust" },
+      "project": { "path": "{project}/.codex/hooks.json", "hooksPointer": "/hooks", "envelope": "dedicated", "admission": "trust" }
+    },
+    "layout": {
+      "family": "grouped",
+      "eventsKey": null,
+      "requiredFlags": null,
+      "fileEnvelope": { "required": {}, "allowed": ["description"] }
+    },
+    "entry": {
+      "type": { "field": "type", "value": "command" },
+      "exec": {
+        "form": "shell",
+        "commandKey": "command",
+        "quoting": { "win32": "cmd+powershell", "posix": "sh" }
+      },
+      "timeout": { "field": "timeout", "unit": "s" },
+      "timeoutLimits": {
+        "defaultMs": 600000,
+        "minMs": 1000,
+        "byEvent": {
+          "SessionEnd": { "minMs": 1000, "maxMs": 3000 },
+          "Interrupt": { "minMs": 1000, "maxMs": 3000 }
+        }
+      },
+      "enable": null,
+      "failure": {
+        "field": "onFailure",
+        "block": "block",
+        "blockableEvents": [
+          "PreModelRequest",
+          "PostModelRequest",
+          "PreToolUse",
+          "PermissionRequest",
+          "PostToolUse",
+          "PreCompact",
+          "PostCompact",
+          "SessionStart",
+          "UserPromptSubmit",
+          "SubagentStart",
+          "SubagentStop",
+          "Stop",
+          "Interrupt"
+        ]
+      },
+      "label": null,
+      "allowedKeys": [
+        "type",
+        "command",
+        "commandWindows",
+        "command_windows",
+        "timeout",
+        "async",
+        "statusMessage",
+        "onFailure",
+        "includeWorkspaceRoots",
+        "additionalContextLimit"
+      ]
+    },
+    "facts": { "identity": "invocation-only", "trust": "hash-per-definition", "failureDefault": "continue" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "patchTools": ["apply_patch"],
+      "patchInputKeys": ["input", "command"],
+      "profileTools": { "shell": ["Bash"] }
+    },
+    "output": {
+      "strict": true,
+      "hookEventName": "required",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "hookSpecificOutput",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "hookSpecificOutput",
+      "permissionRequest": "hookSpecificOutput.decision",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": true, "suppressOutput": false },
+      "block": "json",
+      "exit2": {
+        "blocks": ["PreToolUse", "PermissionRequest", "PostToolUse", "UserPromptSubmit", "Stop", "SubagentStop"],
+        "unreliablePlatforms": ["win32"]
+      },
+      "plainStdoutContext": []
+    }
+  }
+}

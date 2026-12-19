@@ -1,0 +1,28 @@
+{
+  "description": "synthetic carrier with foreign entries",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/fixtures/foreign-post-hook.cmd",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/fixtures/foreign-session-hook.cmd",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

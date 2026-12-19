@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "provider": "land-d",
+  "units": [
+    {
+      "id": "land-d/anchor-tool",
+      "event": "SessionStart",
+      "run": ["{node}", "{au}/tool.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "land-d/skills-tool",
+      "event": "Stop",
+      "run": ["{node}", "{skills-root}/tool.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

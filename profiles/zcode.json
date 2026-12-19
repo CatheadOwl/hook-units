@@ -1,0 +1,87 @@
+{
+  "profileVersion": 1,
+  "host": "zcode",
+  "name": "ZCode",
+  "verified": {
+    "version": "ZCode 4.2.0.11320 (installed build); official hooks docs and bundled zcode-guide 0.3.0 skill; live config captured 2026-12-13; isolated-workspace probe 2026-12-15",
+    "retrieved": "2026-12-15",
+    "sources": [
+      "https://zcode.z.ai/en/docs/hooks"
+    ]
+  },
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "source" },
+    "UserPromptSubmit": { "native": "UserPromptSubmit", "target": "prompt" },
+    "PreToolUse": { "native": "PreToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "PermissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "PostToolUse", "target": "tool" },
+    "PostToolUseFailure": { "native": "PostToolUseFailure", "target": "tool" },
+    "Stop": { "native": "Stop", "target": "response" }
+  },
+  "matcher": {
+    "kind": "regex",
+    "toolNames": "general",
+    "invalidRegex": "never-matches"
+  },
+  "tools": {
+    "Edit": "Edit|ApplyPatch",
+    "Write": "Write|ApplyPatch",
+    "Agent": "Agent|Task"
+  },
+  "config": {
+    "carriers": {
+      "user": { "path": "{home}/.zcode/cli/config.json", "hooksPointer": "/hooks", "envelope": "cowritten" },
+      "project": { "path": "{project}/.zcode/config.json", "hooksPointer": "/hooks", "envelope": "cowritten", "admission": "trust" }
+    },
+    "layout": {
+      "family": "grouped",
+      "eventsKey": "events",
+      "requiredFlags": { "enabled": true },
+      "fileEnvelope": null
+    },
+    "entry": {
+      "type": { "field": "type", "value": "process" },
+      "exec": { "form": "argv", "commandKey": "command", "argsKey": "args" },
+      "timeout": { "field": "timeoutMs", "unit": "ms" },
+      "timeoutLimits": { "defaultMs": 60000 },
+      "enable": { "field": "enabled" },
+      "failure": { "field": "onError", "block": "deny", "blockableEvents": ["PreToolUse"] },
+      "label": null,
+      "allowedKeys": ["type", "command", "enabled", "args", "timeoutMs", "statusMessage", "onError"],
+      "allowedKeysByType": {
+        "process": ["type", "command", "enabled", "args", "timeoutMs", "statusMessage", "onError"],
+        "command": ["type", "command", "enabled", "shell", "timeout", "timeoutMs", "statusMessage", "async", "onError"]
+      }
+    },
+    "facts": { "trust": "user hooks ungated; workspace hooks run only after trust in the host UI and re-trust on declaration change" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "profileTools": {
+        "shell": ["Bash"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": true,
+      "hookEventName": "required",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "hookSpecificOutput",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "hookSpecificOutput",
+      "permissionRequest": "hookSpecificOutput.decision",
+      "universal": { "continue": true, "stopReason": false, "systemMessage": false, "suppressOutput": false },
+      "block": "json",
+      "exit2": { "blocks": ["PreToolUse", "PermissionRequest"] },
+      "plainStdoutContext": [],
+      "maxOutputBytes": 32768
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "provider": "any-nav",
+  "units": [
+    {
+      "id": "any-nav/session-start",
+      "title": "any-nav index as session context",
+      "event": "SessionStart",
+      "run": ["any-nav", "list", "{project_dir}", "--additional-context"],
+      "timeoutMs": 10000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

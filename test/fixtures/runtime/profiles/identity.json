@@ -1,0 +1,39 @@
+{
+  "host": "identity-host",
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "source" },
+    "UserPromptSubmit": { "native": "UserPromptSubmit", "target": "prompt" },
+    "PreToolUse": { "native": "PreToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "PermissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "PostToolUse", "target": "tool" },
+    "Stop": { "native": "Stop", "target": "none" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "profileTools": {
+        "shell": ["Bash", "PowerShell"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": false,
+      "hookEventName": "required",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "hookSpecificOutput",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "hookSpecificOutput",
+      "permissionRequest": "hookSpecificOutput.decision",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": true, "suppressOutput": true },
+      "block": "json",
+      "exit2": { "blocks": ["PreToolUse", "UserPromptSubmit", "PermissionRequest", "PostToolUse", "Stop"] },
+      "plainStdoutContext": ["SessionStart", "UserPromptSubmit"]
+    }
+  }
+}

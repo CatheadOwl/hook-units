@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "provider": "cli-fixture",
+  "units": [
+    {
+      "id": "cli-fixture/blob",
+      "event": "PostToolUse",
+      "run": ["{node}", "{provider}/blob.mjs"],
+      "timeoutMs": 5000
+    },
+    {
+      "id": "cli-fixture/exit2",
+      "event": "PreToolUse",
+      "run": ["{node}", "{provider}/exit2.mjs"],
+      "timeoutMs": 5000
+    }
+  ]
+}

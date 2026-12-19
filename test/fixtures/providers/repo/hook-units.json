@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "provider": "repo",
+  "units": [
+    {
+      "id": "repo/ukp-inbox",
+      "event": "SessionStart",
+      "run": ["{node}", "{skills-root}/ukp/scripts/ukp-inbox.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "repo/md-description",
+      "event": "PostToolUse",
+      "match": { "tools": ["Write", "Edit", "ApplyPatch"] },
+      "run": ["{node}", "{md-harness}/skills/md-description/scripts/md-description.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"],
+      "overrides": {
+        "codex": { "match": { "tools": ["Write", "Edit"] }, "timeoutMs": 10000 }
+      }
+    },
+    {
+      "id": "repo/folder-manifest",
+      "event": "PostToolUse",
+      "match": { "tools": ["Write", "Edit", "ApplyPatch"] },
+      "run": ["{node}", "{folder-manifest}/src/hook.ts"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"],
+      "overrides": {
+        "codex": { "match": { "tools": ["Write", "Edit"] }, "timeoutMs": 600000 }
+      }
+    },
+    {
+      "id": "repo/publish-vocab-hook",
+      "event": "PostToolUse",
+      "match": { "tools": ["Write", "Edit", "ApplyPatch"] },
+      "run": ["{node}", "{skills-root}/publish/scripts/publish-vocab-hook.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "repo/md-triage",
+      "event": "PostToolUse",
+      "match": { "tools": ["Write", "Edit", "ApplyPatch"] },
+      "run": ["{node}", "{md-harness}/skills/md-triage/scripts/md-triage.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode", "codex"],
+      "overrides": {
+        "codex": { "match": { "tools": ["Write", "Edit"] }, "timeoutMs": 10000 }
+      }
+    },
+    {
+      "id": "repo/todo-board-check",
+      "event": "PostToolUse",
+      "match": { "tools": ["Write", "Edit", "ApplyPatch"] },
+      "run": ["{node}", "{todo-board}/scripts/write-time-check-hook.mjs"],
+      "timeoutMs": 5000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

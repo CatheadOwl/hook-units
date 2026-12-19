@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "provider": "hook-units",
+  "units": [
+    {
+      "id": "hook-units/selftest",
+      "title": "Self-test: append one line per firing to selftest.log in the hook-units home",
+      "event": "SessionStart",
+      "run": ["{node}", "{provider}/selftest.mjs"],
+      "timeoutMs": 5000
+    }
+  ]
+}

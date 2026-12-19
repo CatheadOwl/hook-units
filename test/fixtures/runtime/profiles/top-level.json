@@ -1,0 +1,39 @@
+{
+  "host": "top-level-host",
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "source" },
+    "UserPromptSubmit": { "native": "UserPromptSubmit", "target": "prompt" },
+    "PreToolUse": { "native": "PreToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "PermissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "PostToolUse", "target": "tool" },
+    "Stop": { "native": "Stop", "target": "none" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "profileTools": {
+        "shell": ["Bash"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": false,
+      "hookEventName": "forbidden",
+      "additionalContext": "topLevel",
+      "permissionDecision": "topLevel",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "topLevel:modifiedArgs",
+      "permissionRequest": "topLevel",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": false, "suppressOutput": false },
+      "block": "json",
+      "exit2": { "blocks": ["PreToolUse", "PermissionRequest", "PostToolUseFailure"] },
+      "plainStdoutContext": []
+    }
+  }
+}

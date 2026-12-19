@@ -1,0 +1,156 @@
+{
+  "profileVersion": 1,
+  "host": "claude-code",
+  "name": "Claude Code",
+  "verified": {
+    "version": "official hooks reference fetched 2026-12-14 (documents v2.1.295/v2.1.304+ behaviors); local 2.1.231 for unknown-key stripping",
+    "retrieved": "2026-12-14",
+    "sources": [
+      "https://code.claude.com/docs/en/hooks"
+    ]
+  },
+  "events": {
+    "SessionStart": { "native": "SessionStart", "target": "source" },
+    "Setup": { "native": "Setup", "target": "none" },
+    "InstructionsLoaded": { "native": "InstructionsLoaded", "target": "none" },
+    "UserPromptSubmit": { "native": "UserPromptSubmit", "target": "none" },
+    "UserPromptExpansion": { "native": "UserPromptExpansion", "target": "none" },
+    "PreSkillShellCommand": { "native": "PreSkillShellCommand", "target": "tool" },
+    "MessageDisplay": { "native": "MessageDisplay", "target": "none" },
+    "PreToolUse": { "native": "PreToolUse", "target": "tool" },
+    "PermissionRequest": { "native": "PermissionRequest", "target": "tool" },
+    "PostToolUse": { "native": "PostToolUse", "target": "tool" },
+    "PostToolUseFailure": { "native": "PostToolUseFailure", "target": "tool" },
+    "PostToolBatch": { "native": "PostToolBatch", "target": "none" },
+    "PermissionDenied": { "native": "PermissionDenied", "target": "tool" },
+    "Notification": { "native": "Notification", "target": "none" },
+    "SubagentStart": { "native": "SubagentStart", "target": "none" },
+    "SubagentStop": { "native": "SubagentStop", "target": "none" },
+    "TaskCreated": { "native": "TaskCreated", "target": "none" },
+    "TaskCompleted": { "native": "TaskCompleted", "target": "none" },
+    "Stop": { "native": "Stop", "target": "none" },
+    "StopFailure": { "native": "StopFailure", "target": "none" },
+    "Interrupt": { "native": "Interrupt", "target": "none" },
+    "TeammateIdle": { "native": "TeammateIdle", "target": "none" },
+    "ConfigChange": { "native": "ConfigChange", "target": "none" },
+    "CwdChanged": { "native": "CwdChanged", "target": "none" },
+    "DirectoryAdded": { "native": "DirectoryAdded", "target": "none" },
+    "FileChanged": { "native": "FileChanged", "target": "none" },
+    "WorktreeCreate": { "native": "WorktreeCreate", "target": "none" },
+    "WorktreeRemove": { "native": "WorktreeRemove", "target": "none" },
+    "PreCompact": { "native": "PreCompact", "target": "none" },
+    "PostCompact": { "native": "PostCompact", "target": "none" },
+    "PreModelSwitch": { "native": "PreModelSwitch", "target": "none" },
+    "PostModelSwitch": { "native": "PostModelSwitch", "target": "none" },
+    "SessionEnd": { "native": "SessionEnd", "target": "none" },
+    "Elicitation": { "native": "Elicitation", "target": "none" },
+    "ElicitationResult": { "native": "ElicitationResult", "target": "none" }
+  },
+  "matcher": {
+    "kind": "claude",
+    "toolNames": "general",
+    "invalidRegex": "never-matches"
+  },
+  "tools": {},
+  "config": {
+    "carriers": {
+      "user": { "path": "{home}/.claude/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten" },
+      "project": { "path": "{project}/.claude/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten" }
+    },
+    "layout": {
+      "family": "grouped",
+      "eventsKey": null,
+      "requiredFlags": null,
+      "fileEnvelope": null
+    },
+    "entry": {
+      "type": { "field": "type", "value": "command" },
+      "exec": { "form": "argv", "commandKey": "command", "argsKey": "args" },
+      "timeout": { "field": "timeout", "unit": "s" },
+      "timeoutLimits": { "defaultMs": 600000, "minMs": 1000 },
+      "enable": null,
+      "failure": {
+        "field": "onFailure",
+        "block": "block",
+        "blockableEvents": [
+          "PreToolUse",
+          "PermissionRequest",
+          "UserPromptSubmit",
+          "UserPromptExpansion",
+          "PreSkillShellCommand",
+          "ConfigChange",
+          "PostToolBatch",
+          "PreCompact",
+          "PreModelSwitch",
+          "Elicitation",
+          "ElicitationResult",
+          "WorktreeCreate",
+          "WorktreeRemove"
+        ]
+      },
+      "label": null,
+      "allowedKeys": [
+        "type",
+        "command",
+        "args",
+        "timeout",
+        "async",
+        "once",
+        "if",
+        "shell",
+        "statusMessage",
+        "onFailure",
+        "asyncRewake"
+      ]
+    },
+    "facts": { "identity": "unknown-keys-stripped", "trust": "workspace", "failureDefault": "continue" }
+  },
+  "runtime": {
+    "input": {
+      "fieldNames": "claude",
+      "eventNames": "general",
+      "toolNames": "general",
+      "profileTools": {
+        "shell": ["Bash", "PowerShell"],
+        "read": ["Read"],
+        "edit": ["Edit"],
+        "write": ["Write"],
+        "fetch": ["WebFetch"],
+        "search": ["WebSearch"]
+      }
+    },
+    "output": {
+      "strict": true,
+      "hookEventName": "required",
+      "additionalContext": "hookSpecificOutput",
+      "permissionDecision": "hookSpecificOutput",
+      "permissionDecisionValues": { "allow": "allow", "deny": "deny", "ask": "ask" },
+      "updatedInput": "hookSpecificOutput",
+      "permissionRequest": "hookSpecificOutput.decision",
+      "universal": { "continue": true, "stopReason": true, "systemMessage": true, "suppressOutput": true },
+      "block": "json",
+      "exit2": {
+        "blocks": [
+          "PreToolUse",
+          "UserPromptSubmit",
+          "UserPromptExpansion",
+          "PreSkillShellCommand",
+          "Stop",
+          "SubagentStop",
+          "TeammateIdle",
+          "TaskCreated",
+          "TaskCompleted",
+          "ConfigChange",
+          "PostToolBatch",
+          "PreCompact",
+          "PreModelSwitch",
+          "Elicitation",
+          "ElicitationResult",
+          "WorktreeCreate",
+          "WorktreeRemove"
+        ]
+      },
+      "plainStdoutContext": ["SessionStart", "UserPromptSubmit", "UserPromptExpansion", "PostModelSwitch"]
+    }
+  }
+}

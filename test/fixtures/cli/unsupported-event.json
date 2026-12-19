@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "provider": "cli-fixture",
+  "units": [
+    {
+      "id": "cli-fixture/no-such-event",
+      "event": "NoSuchEvent",
+      "run": ["{node}", "{provider}/noop.mjs"]
+    }
+  ]
+}

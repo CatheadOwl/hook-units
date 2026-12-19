@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "provider": "land-c",
+  "units": [
+    {
+      "id": "land-c/project-lint",
+      "event": "PreToolUse",
+      "match": { "tools": ["Edit"] },
+      "run": ["{node}", "{provider}/lint.mjs"],
+      "scope": "project",
+      "timeoutMs": 4000,
+      "hosts": ["zcode"]
+    },
+    {
+      "id": "land-c/user-note",
+      "event": "Stop",
+      "run": ["{provider}/note.exe"],
+      "timeoutMs": 2000,
+      "hosts": ["zcode"]
+    }
+  ]
+}

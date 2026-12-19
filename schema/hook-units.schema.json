@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-units://schema/hook-units.schema.json",
+  "title": "hook-units manifest",
+  "description": "One provider's hook units. Semantics that a schema cannot carry are specified in docs/spec/unit-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "provider", "units"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "provider": { "$ref": "#/$defs/segment" },
+    "units": { "type": "array", "items": { "$ref": "#/$defs/unit" } }
+  },
+  "$defs": {
+    "segment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "unitId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$"
+    },
+    "event": { "type": "string", "pattern": "^[A-Z][A-Za-z]+$" },
+    "toolName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "tools": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/toolName" } },
+        "pattern": { "type": "string", "minLength": 1 }
+      }
+    },
+    "overridable": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "match": { "$ref": "#/$defs/match" },
+        "run": { "$ref": "#/$defs/run" },
+        "timeoutMs": { "type": "integer", "minimum": 1 },
+        "onError": { "enum": ["continue", "block"] }
+      }
+    },
+    "run": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "event", "run"],
+      "properties": {
+        "id": { "$ref": "#/$defs/unitId" },
+        "title": { "type": "string", "minLength": 1 },
+        "event": { "$ref": "#/$defs/event" },
+        "match": { "$ref": "#/$defs/match" },
+        "protocol": { "enum": ["general", "native"], "default": "general" },
+        "run": { "$ref": "#/$defs/run" },
+        "timeoutMs": { "type": "integer", "minimum": 1, "default": 10000 },
+        "onError": { "enum": ["continue", "block"], "default": "continue" },
+        "enabled": { "type": "boolean", "default": true },
+        "scope": { "enum": ["user", "project"], "default": "user" },
+        "hosts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/segment" } },
+        "overrides": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/segment" },
+          "additionalProperties": { "$ref": "#/$defs/overridable" }
+        }
+      }
+    }
+  }
+}
