@@ -57,6 +57,7 @@ const forbiddenContentPatterns = [
   /(?:^|[\\/])docs[\\/](?:research|decisions|knowledge)(?:[\\/]|$)/i,
   /(?:^|[\\/])owner-instructions(?:[\\/]|$)/i,
 ];
+const workflowActionPattern = /^\s*-\s+uses:\s*([^#\s]+)\s*(?:#.*)?$/gm;
 
 function relative(file) {
   return path.relative(surfaceRoot, file).split(path.sep).join("/");
@@ -111,6 +112,16 @@ for (const file of files) {
     if (pattern.test(text)) {
       fail(`forbidden local or internal reference in ${rel}: ${pattern}`);
       break;
+    }
+  }
+  if (rel.startsWith(".github/workflows/")) {
+    for (const match of text.matchAll(workflowActionPattern)) {
+      const reference = match[1];
+      const at = reference.lastIndexOf("@");
+      const sha = at === -1 ? "" : reference.slice(at + 1);
+      if (!/^[0-9a-f]{40}$/i.test(sha)) {
+        fail(`workflow action must be pinned to a full commit SHA in ${rel}: ${reference}`);
+      }
     }
   }
 }
