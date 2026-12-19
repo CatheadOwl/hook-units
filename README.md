@@ -77,10 +77,10 @@ const context = createRuntimeContext({
 });
 ```
 
-The v1 RuntimeContext is a serializable descriptor for `home`, `profiles`,
-`registry`, `filesystem`, `lock`, and `clock`. Provider and unit SHA-256
-summaries are available through the same boundary. Both are additive metadata
-and do not change existing CLI or runtime decisions.
+The v1 RuntimeContext is an opt-in serializable descriptor for `home`,
+`profiles`, `registry`, `filesystem`, `lock`, and `clock`. Provider and unit
+SHA-256 summaries are available through the same boundary. Both are additive
+metadata and do not change existing CLI or runtime decisions.
 
 ## Host profiles
 

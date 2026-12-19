@@ -52,9 +52,13 @@ test("normalizeInput injects context, capabilities, and a content summary additi
 
 test("serializeRuntimeContext rejects an unsupported context version", () => {
   assert.throws(() => serializeRuntimeContext({ version: 2 }), /version must be 1/);
+  assert.deepEqual(serializeRuntimeContext({ version: 1, custom: { mode: "test" } }), {
+    version: 1,
+    custom: { mode: "test" },
+  });
 });
 
-test("runShim injects the SDK context and current unit digest into a provider", async () => {
+test("runShim injects an explicit SDK context and registered unit digest into a provider", async () => {
   const profile = loadProfile("identity");
   const unit = makeUnit({ id: "context-provider/read", event: "PostToolUse", run: [
     process.execPath,
@@ -85,5 +89,27 @@ test("runShim injects the SDK context and current unit digest into a provider", 
   assert.deepEqual(additional.context, context);
   assert.deepEqual(additional.capabilities, profile.capabilities);
   assert.deepEqual(additional.contentDigest, contentDigest);
+});
+
+test("runShim does not inject RuntimeContext by default", async () => {
+  const profile = loadProfile("identity");
+  const unit = makeUnit({ id: "context-provider/opt-in", event: "PostToolUse", run: [
+    process.execPath,
+    "--input-type=module", "-e",
+    "let s=''; for await (const c of process.stdin) s+=c; const e=JSON.parse(s); console.log(JSON.stringify({hookSpecificOutput:{hookEventName:'PostToolUse',additionalContext:String(Object.hasOwn(e,'context'))}}));",
+  ] });
+  const streams = makeStreams();
+  const code = await runShim({
+    host: profile.host,
+    unitId: unit.id,
+    profile,
+    resolveUnit: async () => ({ unit, providerDir: "D:/provider" }),
+    stdin: JSON.stringify({ hook_event_name: "PostToolUse", cwd }),
+    stdout: streams.stdout,
+    stderr: streams.stderr,
+    env: hostEnv(),
+  });
+  assert.equal(code, 0);
+  assert.equal(outJson(streams).hookSpecificOutput.additionalContext, "false");
 });
 

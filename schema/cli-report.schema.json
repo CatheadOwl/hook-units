@@ -32,6 +32,46 @@
     "summary": { "type": "object" },
     "error": { "$ref": "#/$defs/error" }
   },
+  "allOf": [
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/plan-report@1" } } },
+      "then": { "required": ["changes", "conflicts"] }
+    },
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/apply-report@1" } } },
+      "then": { "required": ["changes", "conflicts"] }
+    },
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/remove-report@1" } } },
+      "then": { "required": ["changes", "conflicts"] }
+    },
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/list-report@1" } } },
+      "then": { "required": ["rows"] }
+    },
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/converge-report@1" } } },
+      "then": { "required": ["results", "summary"] }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "error" } } },
+      "then": {
+        "required": ["error"],
+        "properties": { "schema": { "const": "hook-units/error-report@1" } }
+      }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "ok" } } },
+      "then": { "not": { "required": ["error"] } }
+    },
+    {
+      "if": { "required": ["schema"], "properties": { "schema": { "const": "hook-units/error-report@1" } } },
+      "then": {
+        "required": ["status", "error"],
+        "properties": { "status": { "const": "error" } }
+      }
+    }
+  ],
   "$defs": {
     "target": {
       "type": "object",

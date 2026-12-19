@@ -39,3 +39,30 @@ test('unknown report schema is a protocol error', () => {
   assert.ok(validateReport(report).some((message) => message.includes('unknown report schema')))
   assert.throws(() => assertReport(report), /report-invalid/)
 })
+
+test('operation reports require their operation-specific payloads', () => {
+  const missingRows = { ...base() }
+  delete missingRows.rows
+  assert.ok(validateReport(missingRows).some((message) => message.startsWith('rows:')))
+
+  const missingChanges = {
+    ...base(),
+    schema: 'hook-units/apply-report@1',
+    operation: 'apply',
+  }
+  delete missingChanges.rows
+  assert.ok(validateReport(missingChanges).some((message) => message.startsWith('changes:')))
+  assert.ok(validateReport(missingChanges).some((message) => message.startsWith('conflicts:')))
+})
+
+test('error status and error envelope are mutually consistent', () => {
+  const okWithError = { ...base(), error: { code: 'bad', message: 'bad' } }
+  assert.ok(validateReport(okWithError).some((message) => message.includes('ok status must not include error')))
+
+  const normalError = { ...base(), status: 'error' }
+  assert.ok(validateReport(normalError).some((message) => message.includes('error status requires hook-units/error-report@1')))
+
+  const errorAsOk = makeErrorReport('list', 'protocol-error', 'broken')
+  errorAsOk.status = 'ok'
+  assert.ok(validateReport(errorAsOk).some((message) => message.includes('requires error status')))
+})

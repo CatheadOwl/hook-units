@@ -97,6 +97,7 @@ test('the RuntimeContext schema accepts the v1 SDK projection', () => {
     clock: { source: 'system' },
   }
   assert.equal(runtimeContextSchema(context), true, ajv.errorsText(runtimeContextSchema.errors))
+  assert.equal(runtimeContextSchema({ version: 1 }), true)
   assert.equal(runtimeContextSchema({ version: 2 }), false)
 })
 
@@ -130,6 +131,21 @@ test('report schema and hand-written validator reject missing row fields', () =>
   }
   assert.equal(reportSchema(report), false)
   assert.ok(validateReport(report).some((message) => message.includes('rows[0].live')))
+})
+
+test('report schema rejects missing operation-specific members', () => {
+  const report = {
+    schema: 'hook-units/list-report@1',
+    operation: 'list',
+    status: 'ok',
+    manifests: [],
+    requestedTargets: [],
+    effectiveTargets: [],
+    skippedTargets: [],
+    verdicts: [],
+  }
+  assert.equal(reportSchema(report), false)
+  assert.ok(validateReport(report).some((message) => message.startsWith('rows:')))
 })
 
 test('every host profile conforms to the profile schema', () => {

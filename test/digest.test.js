@@ -54,3 +54,22 @@ test("content digest covers manifest, declared provider files, and each unit", (
   assert.notEqual(changedUnit.units["digest-provider/check"], changedProvider.units["digest-provider/check"]);
 });
 
+test("content digest does not read files outside the provider directory", (t) => {
+  const providerDir = providerFixture(t);
+  const manifest = {
+    formatVersion: 1,
+    provider: "digest-provider",
+    units: [
+      { id: "digest-provider/outside", event: "PreToolUse", run: ["{provider}/../outside-secret.txt"] },
+    ],
+  };
+  const outside = path.join(path.dirname(providerDir), "outside-secret.txt");
+  fs.writeFileSync(outside, "do not hash this\n");
+  t.after(() => fs.rmSync(outside, { force: true }));
+  const first = computeContentDigest(manifest, providerDir);
+  fs.writeFileSync(outside, "changed secret\n");
+  const second = computeContentDigest(manifest, providerDir);
+  assert.equal(second.provider, first.provider);
+  assert.equal(second.units["digest-provider/outside"], first.units["digest-provider/outside"]);
+});
+
