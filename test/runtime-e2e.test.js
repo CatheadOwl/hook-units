@@ -728,6 +728,24 @@ test("invalid JSON on host stdin is a failure", async () => {
   assert.match(run.streams.err(), /not valid JSON/);
 });
 
+test("required cwd fails closed instead of falling back to process.cwd", async () => {
+  const profile = loadProfile("identity");
+  const unit = makeUnit({
+    id: "test-provider/known-cwd",
+    event: "PreToolUse",
+    requires: { cwd: "known" },
+    run: [process.execPath, "-e", "console.log('provider should not run')"],
+  });
+  const run = shimOnce({
+    profile,
+    unit,
+    stdin: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "s" }),
+  });
+  assert.equal(await run.promise, 0);
+  assert.equal(run.streams.out(), "");
+  assert.match(run.streams.err(), /unknown-cwd/);
+});
+
 test("guaranteed CLAUDE_PROJECT_DIR is present and never overrides the host's own value", async (t) => {
   const profile = loadProfile("identity");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-units-env-"));

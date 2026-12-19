@@ -57,6 +57,8 @@ description: "Specification of the unit format v1 — the manifest file, every u
 | `scope` | 否 | `user` | `user` 落在用户级载体，`project` 落在项目级载体 |
 | `hosts` | 否 | 不限定 | 这条单元只落到列出的宿主 |
 | `overrides` | 否 | 无 | 按宿主的显式覆盖，键是宿主 `id`，值可以含 `match`、`run`、`timeoutMs`、`onError` |
+| `requires` | 否 | 无 | 对宿主能力的硬要求，v1 支持 `blocking: true` 与 `cwd: "known"` |
+| `deprecated` | 否 | 无 | 弃用元数据，含必填的 `since`，可选 `removeAfter`、`replacement`、`message` |
 
 语义规则：
 
@@ -64,6 +66,8 @@ description: "Specification of the unit format v1 — the manifest file, every u
 - 同一份清单内 `id` 唯一。同一台机器上，已登记的清单之间 `id` 也唯一，由注册表在 `apply` 时检查。
 - `overrides` 里的字段覆盖单元的同名字段，只对那一个宿主生效。
 - `scope` 是单元的属性，不是命令的参数。一份清单里可以混有两种作用域的单元；落盘时按作用域分别处理，`project` 作用域需要给出项目目录。
+- `requires.blocking: true` 要求宿主对该事件声明 `capabilities.blocking.guarantee: "guaranteed"`，且事件列在 `capabilities.blocking.events` 中。`requires.cwd: "known"` 要求宿主声明已知的 cwd 来源。能力缺失给出 `capability-unavailable`，不降级为警告。
+- `deprecated` 在 v1 只产生 `deprecated` 信息结论，不自动删除或改变执行语义。提供方应先发布替代单元并保留迁移窗口。`removeAfter` 是计划移除版本，真正移除字段或单元要走新的格式主版本或明确的兼容性裁定。
 
 ## 4. matcher 的两种写法
 
@@ -106,6 +110,8 @@ description: "Specification of the unit format v1 — the manifest file, every u
 | `scope-unsupported` | error | 宿主没有这个作用域的载体 |
 | `placeholder-unknown` | error | 第 5 节之外的占位符 |
 | `runtime-unmapped` | error | 单元是 `protocol: "general"`，宿主档案没有运行时映射 |
+| `capability-unavailable` | error | 单元声明的宿主能力没有得到保证 |
+| `deprecated` | info | 单元带有弃用元数据，仍按原语义校验和落盘 |
 | `trust-required` | info | 条目已经落盘，但宿主要等用户在它自己的界面里信任之后才运行它；声明一变要重新信任。只在载体的 `admission` 为 `trust` 时出现 |
 | `scope-skipped` | info | 单元自己的作用域与这一轮的作用域不同，这一轮不落盘 |
 | `carrier-reformatted` | info | 载体原本不是规范格式（两空格缩进加结尾换行），这次写入把它规整了 |

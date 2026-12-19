@@ -142,6 +142,40 @@ test('the runtime output cap is optional and well-typed', () => {
   assert.equal(profileSchema(malformed), false)
 })
 
+test('v1 compatibility fields are schema-checked', () => {
+  const manifest = {
+    formatVersion: 1,
+    provider: 'demo',
+    units: [{
+      id: 'demo/legacy',
+      event: 'PreToolUse',
+      run: ['node', 'provider.mjs'],
+      requires: { blocking: true, cwd: 'known' },
+      deprecated: {
+        since: '1.2.0',
+        removeAfter: '2.0.0',
+        replacement: 'demo/current',
+        message: 'migrate to the replacement unit',
+      },
+    }],
+  }
+  assert.equal(manifestSchema(manifest), true, ajv.errorsText(manifestSchema.errors))
+  assert.deepEqual(validateManifestShape(manifest), [])
+  const malformed = clone(manifest)
+  malformed.units[0].requires.cwd = 'guess'
+  assert.equal(manifestSchema(malformed), false)
+  assert.ok(validateManifestShape(malformed).some((v) => v.code === 'schema-invalid'))
+})
+
+test('host profiles expose the v1 capability shape', () => {
+  const zcode = readJson(path.join('profiles', 'zcode.json'))
+  assert.deepEqual(zcode.capabilities.cwd, { source: 'envelope', required: true })
+  assert.equal(zcode.capabilities.blocking.guarantee, 'guaranteed')
+  const malformed = clone(zcode)
+  malformed.capabilities.blocking.guarantee = 'maybe'
+  assert.equal(profileSchema(malformed), false)
+})
+
 test('every fixture manifest conforms to the manifest schema and passes the hand-written shape check', () => {
   let seen = 0
   for (const { name, manifest } of providerManifests()) {

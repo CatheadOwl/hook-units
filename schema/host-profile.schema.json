@@ -45,6 +45,30 @@
       }
     },
     "tools": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blocking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["guarantee", "events"],
+          "properties": {
+            "guarantee": { "enum": ["guaranteed", "best-effort", "unknown"] },
+            "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "uniqueItems": true }
+          }
+        },
+        "cwd": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "required"],
+          "properties": {
+            "source": { "enum": ["envelope", "native", "unknown"] },
+            "required": { "type": "boolean" }
+          }
+        }
+      }
+    },
     "config": {
       "type": "object",
       "additionalProperties": false,

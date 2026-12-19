@@ -30,6 +30,30 @@
     "toolNames": "general",
     "invalidRegex": "skip-and-report"
   },
+  "capabilities": {
+    "blocking": {
+      "guarantee": "guaranteed",
+      "events": [
+        "PreModelRequest",
+        "PostModelRequest",
+        "PreToolUse",
+        "PermissionRequest",
+        "PostToolUse",
+        "PreCompact",
+        "PostCompact",
+        "SessionStart",
+        "UserPromptSubmit",
+        "SubagentStart",
+        "SubagentStop",
+        "Stop",
+        "Interrupt"
+      ]
+    },
+    "cwd": {
+      "source": "envelope",
+      "required": true
+    }
+  },
   "config": {
     "carriers": {
       "user": { "path": "{home}/.codex/hooks.json", "hooksPointer": "/hooks", "envelope": "dedicated", "admission": "trust" },

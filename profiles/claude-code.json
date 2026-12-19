@@ -52,6 +52,30 @@
     "invalidRegex": "never-matches"
   },
   "tools": {},
+  "capabilities": {
+    "blocking": {
+      "guarantee": "guaranteed",
+      "events": [
+        "PreToolUse",
+        "PermissionRequest",
+        "UserPromptSubmit",
+        "UserPromptExpansion",
+        "PreSkillShellCommand",
+        "ConfigChange",
+        "PostToolBatch",
+        "PreCompact",
+        "PreModelSwitch",
+        "Elicitation",
+        "ElicitationResult",
+        "WorktreeCreate",
+        "WorktreeRemove"
+      ]
+    },
+    "cwd": {
+      "source": "envelope",
+      "required": true
+    }
+  },
   "config": {
     "carriers": {
       "user": { "path": "{home}/.claude/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten" },

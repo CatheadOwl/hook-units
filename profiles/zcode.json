@@ -28,6 +28,18 @@
     "Write": "Write|ApplyPatch",
     "Agent": "Agent|Task"
   },
+  "capabilities": {
+    "blocking": {
+      "guarantee": "guaranteed",
+      "events": [
+        "PreToolUse"
+      ]
+    },
+    "cwd": {
+      "source": "envelope",
+      "required": true
+    }
+  },
   "config": {
     "carriers": {
       "user": { "path": "{home}/.zcode/cli/config.json", "hooksPointer": "/hooks", "envelope": "cowritten" },

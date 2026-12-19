@@ -68,6 +68,23 @@ function structuralProblems(p, id) {
     }
   }
 
+  if (p.capabilities != null) {
+    if (typeof p.capabilities !== "object" || p.capabilities === null || Array.isArray(p.capabilities)) {
+      bad("capabilities must be an object");
+    } else {
+      const blocking = p.capabilities.blocking;
+      if (typeof blocking !== "object" || blocking === null || !["guaranteed", "best-effort", "unknown"].includes(blocking.guarantee)) {
+        bad("capabilities.blocking must declare a known guarantee");
+      } else if (!Array.isArray(blocking.events) || blocking.events.some((ev) => !EVENT.test(ev))) {
+        bad("capabilities.blocking.events must be event names");
+      }
+      const cwd = p.capabilities.cwd;
+      if (typeof cwd !== "object" || cwd === null || !["envelope", "native", "unknown"].includes(cwd.source) || typeof cwd.required !== "boolean") {
+        bad("capabilities.cwd must declare source and required");
+      }
+    }
+  }
+
   const c = p.config;
   if (typeof c !== "object" || c === null) {
     bad("config must be an object");

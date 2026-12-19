@@ -65,6 +65,16 @@
     "invalidRegex": "skip-and-report"
   },
   "tools": {},
+  "capabilities": {
+    "blocking": {
+      "guarantee": "unknown",
+      "events": []
+    },
+    "cwd": {
+      "source": "envelope",
+      "required": true
+    }
+  },
   "config": {
     "carriers": {
       "user": { "path": "{home}/.copilot/hooks/hook-units.json", "hooksPointer": "/hooks", "envelope": "dedicated" },

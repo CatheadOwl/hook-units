@@ -216,6 +216,54 @@ test("policy-unexpressible stays silent on a blockable event with a failure fiel
   assert.equal(codes(r.verdicts, "policy-unexpressible").length, 0);
 });
 
+// --- capabilities and deprecation -------------------------------------------
+
+test("required blocking is accepted only when the profile guarantees the event", () => {
+  const ok = validateForHost(unit({ requires: { blocking: true } }), "demo", zcode, {});
+  assert.equal(codes(ok.verdicts, "capability-unavailable").length, 0);
+
+  const unknown = validateForHost(unit({ requires: { blocking: true } }), "demo", synthetic, {});
+  const verdict = codes(unknown.verdicts, "capability-unavailable");
+  assert.equal(verdict.length, 1);
+  assert.equal(verdict[0].level, "error");
+});
+
+test("required cwd is accepted only when the profile declares a known source", () => {
+  const ok = validateForHost(unit({ requires: { cwd: "known" } }), "demo", zcode, {});
+  assert.equal(codes(ok.verdicts, "capability-unavailable").length, 0);
+
+  const unknown = validateForHost(unit({ requires: { cwd: "known" } }), "demo", synthetic, {});
+  assert.equal(codes(unknown.verdicts, "capability-unavailable").length, 1);
+});
+
+test("deprecated metadata produces an informational verdict and remains effective", () => {
+  const deprecated = {
+    since: "1.2.0",
+    removeAfter: "2.0.0",
+    replacement: "demo/beta",
+    message: "migrate before the next major release",
+  };
+  const r = validateForHost(unit({ deprecated }), "demo", zcode, {});
+  const verdict = codes(r.verdicts, "deprecated");
+  assert.equal(verdict.length, 1);
+  assert.equal(verdict[0].level, "info");
+  assert.match(verdict[0].message, /1\.2\.0/);
+  assert.match(verdict[0].message, /demo\/beta/);
+  assert.deepEqual(effectiveUnit(unit({ deprecated }), "zcode").deprecated, deprecated);
+});
+
+test("requires and deprecated reject unsupported shapes", () => {
+  const verdicts = validateManifestShape({
+    formatVersion: 1,
+    provider: "demo",
+    units: [
+      unit({ requires: { blocking: "yes" } }),
+      unit({ deprecated: { since: "v1" } }),
+    ],
+  });
+  assert.ok(codes(verdicts, "schema-invalid").length >= 2);
+});
+
 // --- scope-unsupported --------------------------------------------------------
 
 const synthetic = {
@@ -340,7 +388,7 @@ test("isFatalCode marks the manifest-fatal trio plus the run-level lock-busy", (
   for (const code of ["schema-invalid", "duplicate-id", "matcher-invalid", "lock-busy"]) {
     assert.equal(isFatalCode(code), true);
   }
-  for (const code of ["host-not-allowed", "event-unsupported", "tool-unsupported", "matcher-untranslatable", "matcher-semantics", "matcher-not-applicable", "timeout-out-of-range", "policy-unexpressible", "scope-unsupported", "placeholder-unknown", "runtime-unmapped", "trust-required", "disabled", "write-refused", "install-conflict", "race"]) {
+  for (const code of ["host-not-allowed", "event-unsupported", "tool-unsupported", "matcher-untranslatable", "matcher-semantics", "matcher-not-applicable", "timeout-out-of-range", "policy-unexpressible", "capability-unavailable", "deprecated", "scope-unsupported", "placeholder-unknown", "runtime-unmapped", "trust-required", "disabled", "write-refused", "install-conflict", "race"]) {
     assert.equal(isFatalCode(code), false);
   }
 });

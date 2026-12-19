@@ -22,6 +22,17 @@ description: "Specification of the host profile v1 — the data file that tells 
 
 `tools` 是通用工具名到宿主匹配记号的表。`toolNames` 为 `native` 时必须覆盖单元用到的每个工具名；为 `general` 时可选，用来补别名，例如 ZCode 的 `Edit` 记作 `Edit|ApplyPatch`。
 
+## 3. 能力声明
+
+可选的 `capabilities` 是跨宿主可检查的保证，不记录推测性的功能清单。v1 支持两组能力。
+
+| 字段 | 形状 | 含义 |
+|---|---|---|
+| `blocking` | `{ guarantee, events }` | `guarantee` 取 `guaranteed`、`best-effort`、`unknown`。`events` 是宿主能可靠阻断的通用事件数组 |
+| `cwd` | `{ source, required }` | `source` 取 `envelope`、`native`、`unknown`。`required` 表示宿主是否应为每次调用提供 cwd |
+
+安全单元通过清单的 `requires` 声明硬要求。校验器在能力缺失时给出 `capability-unavailable` 错误，入口运行时对已声明的 `cwd: "known"` 也拒绝使用未知目录。后续能力要先扩展 profile schema 并增加契约测试，不能把未知能力解释成已保证。
+
 翻译规则：
 
 1. 列表写法的 matcher 逐个记号查 `tools`。查不到就是 `tool-unsupported`。
@@ -30,7 +41,7 @@ description: "Specification of the host profile v1 — the data file that tells 
 4. `*` 在每个宿主上都等同于不写 matcher。
 5. 宿主在某个事件上不做匹配（`target` 为 `none`）而单元带了 matcher 时，结论是 `matcher-not-applicable`，该单元在这个宿主上不落盘。
 
-## 3. 配置面
+## 4. 配置面
 
 **载体。** `config.carriers` 按作用域给出 `{ path, hooksPointer, envelope, admission? }`。`path` 里可以用 `{home}` 与 `{project}`。`hooksPointer` 是 JSON 指针，指向载体里放钩子的那个值。`envelope` 为 `cowritten` 时载体还装着别的设置，只碰钩子子树；为 `dedicated` 时整个文件就是钩子文件。`admission` 为 `trust` 表示宿主只运行用户在它自己的界面里信任过的钩子，声明一变就要重新信任；缺省 `none`。落盘引擎在往这类载体写入或更新条目之后，给出一条 `trust-required` 提示。
 
@@ -63,7 +74,7 @@ description: "Specification of the host profile v1 — the data file that tells 
 
 **事实。** `config.facts` 只用于展示与提示，代码不据此分支：`identity`、`trust`、`failureDefault`。
 
-## 4. 运行时映射
+## 5. 运行时映射
 
 `runtime` 段存在，表示入口为这个宿主翻译输入与输出。不存在时，`protocol: "general"` 的单元得到 `runtime-unmapped`。
 
@@ -99,6 +110,6 @@ description: "Specification of the host profile v1 — the data file that tells 
 | `plainStdoutContext` | 事件数组 | 退出码 0 的纯文本标准输出在哪些事件上算上下文 |
 | `maxOutputBytes` | 正整数 | 宿主消费钩子输出的字节上限，缺省不限。超过上限的输出宿主不消费，入口照常交付输出并在标准错误上留一行说明，不代为截断 |
 
-## 5. 证据
+## 6. 证据
 
 `verified` records the host version, retrieval date, and public sources used for the profile. When a host changes, update the public evidence and then update the profile.

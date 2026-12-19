@@ -73,6 +73,7 @@ test("identity dialect: native payload passes through and gains tool_profile plu
   };
   const envelope = normalizeInput(native, profile, unit, CWD);
   assert.deepEqual(envelope, {
+    contractVersion: 1,
     session_id: "s1",
     transcript_path: "/tmp/transcript.jsonl",
     cwd: CWD,
@@ -306,5 +307,18 @@ test("null native payload yields a minimal envelope anchored on the unit's event
   const profile = loadProfile("identity");
   const unit = makeUnit({ event: "SessionStart" });
   const envelope = normalizeInput(null, profile, unit, CWD);
-  assert.deepEqual(envelope, { hook_event_name: "SessionStart", host: { id: "identity-host", event: "SessionStart" } });
+  assert.deepEqual(envelope, { contractVersion: 1, hook_event_name: "SessionStart", host: { id: "identity-host", event: "SessionStart" } });
+});
+
+test("normalization declares the contract version and copies host capabilities", () => {
+  const profile = {
+    ...loadProfile("identity"),
+    capabilities: {
+      blocking: { guarantee: "guaranteed", events: ["PreToolUse"] },
+      cwd: { source: "envelope", required: true },
+    },
+  };
+  const envelope = normalizeInput({ cwd: CWD, hook_event_name: "PreToolUse" }, profile, makeUnit(), CWD);
+  assert.equal(envelope.contractVersion, 1);
+  assert.deepEqual(envelope.capabilities, profile.capabilities);
 });

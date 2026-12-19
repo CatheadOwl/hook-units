@@ -57,6 +57,16 @@
     "Write": "write_file",
     "Read": "read_file"
   },
+  "capabilities": {
+    "blocking": {
+      "guarantee": "unknown",
+      "events": []
+    },
+    "cwd": {
+      "source": "envelope",
+      "required": true
+    }
+  },
   "config": {
     "carriers": {
       "user": { "path": "{home}/.gemini/settings.json", "hooksPointer": "/hooks", "envelope": "cowritten" },
