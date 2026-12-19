@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-units://schema/runtime-context.schema.json",
+  "title": "hook-units SDK RuntimeContext v1",
+  "type": "object",
+  "required": ["version", "home", "profiles", "registry", "filesystem", "lock", "clock"],
+  "properties": {
+    "version": { "const": 1 },
+    "home": { "$ref": "#/$defs/descriptor" },
+    "profiles": { "$ref": "#/$defs/descriptor" },
+    "registry": { "$ref": "#/$defs/descriptor" },
+    "filesystem": { "$ref": "#/$defs/descriptor" },
+    "lock": { "$ref": "#/$defs/descriptor" },
+    "clock": { "$ref": "#/$defs/descriptor" }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

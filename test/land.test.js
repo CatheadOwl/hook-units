@@ -91,6 +91,14 @@ test('apply lands on both hosts; the carrier parses and the entries sit under th
   assert.deepEqual(registry.installs[0].units, ['land-a/failure-notify', 'land-a/post-edit', 'land-a/session-start'])
   assert.equal(registry.installs[0].scope, 'user')
   assert.match(registry.installs[0].installedAt, /^\d{4}-\d{2}-\d{2}T/)
+  assert.equal(registry.installs[0].contentDigest.algorithm, 'sha256')
+  assert.match(registry.installs[0].contentDigest.manifest, /^sha256:[0-9a-f]{64}$/)
+  assert.match(registry.installs[0].contentDigest.provider, /^sha256:[0-9a-f]{64}$/)
+  assert.match(registry.installs[0].contentDigest.units['land-a/post-edit'], /^sha256:[0-9a-f]{64}$/)
+  const listed = listState({ profiles: [profiles.zcode], scope: 'user', ctx })
+  const listedPostEdit = listed.find((row) => row.unit === 'land-a/post-edit')
+  assert.equal(listedPostEdit.contentChanged, false)
+  assert.equal(listedPostEdit.contentDigest.unit, registry.installs[0].contentDigest.units['land-a/post-edit'])
 
   // The codex carrier is trust-admitted: the add there carries a trust verdict.
   const trust = verdictCodes(first, { code: 'trust-required', host: 'codex' })
@@ -133,6 +141,21 @@ test('plan (dryRun) computes changes and writes nothing', (t) => {
   assert.equal(existsSync(codexCarrierIn(userHomeDir)), false)
   assert.equal(existsSync(registryFile()), false)
   assert.equal(existsSync(receiptFileFor(zcodeCarrierIn(userHomeDir))), false)
+})
+
+test('list reports provider or unit content changes without changing the v1 state vocabulary', (t) => {
+  const { profiles, ctx, root } = setup(t, 'content-change')
+  const manifestPath = path.join(root, 'content-change.json')
+  const manifest = structuredClone(BASIC.manifest)
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  const applied = land({ manifests: [{ path: manifestPath, manifest }], profiles: [profiles.zcode], scope: 'user', ctx })
+  assert.equal(applied.fatal, false)
+  manifest.units[0].timeoutMs = 6000
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  const row = listState({ profiles: [profiles.zcode], scope: 'user', ctx }).find((item) => item.unit === 'land-a/post-edit')
+  assert.equal(row.state, 'update')
+  assert.equal(row.contentChanged, true)
+  assert.match(row.note, /content differs from the registered digest/)
 })
 
 test('a host edit of a live entry is an edited conflict: live kept, receipt conflicted', (t) => {

@@ -14,7 +14,7 @@ description: "Specification of the local registry, the per-carrier receipt and t
 | 基准 | 回执里该 `id` 的 `applied` | 上一次双方都接受的那一条 |
 | 落盘 | 载体里实际的条目 | 宿主、别的工具或人可能改过 |
 
-**注册表**在 `~/.hook-units/registry.json`，形如 `{ "version": 1, "installs": [ { "manifest": "<绝对路径>", "hosts": ["zcode"], "scope": "user", "units": ["<id>", "…"], "installedAt": "<ISO 时间>" } ] }`。`units` 是这份清单登记时的全部单元 `id`，重新 `apply` 时更新。
+**注册表**在 `~/.hook-units/registry.json`，形如 `{ "version": 1, "installs": [ { "manifest": "<绝对路径>", "hosts": ["zcode"], "scope": "user", "units": ["<id>", "…"], "installedAt": "<ISO 时间>" } ] }`。`units` 是这份清单登记时的全部单元 `id`，重新 `apply` 时更新。`contentDigest` 是可选的摘要元数据，旧登记项没有它时仍按原有规则读取。它的 `manifest` 是规范化清单摘要，`provider` 覆盖清单 `run` 中以 `{provider}` 指定的文件，`units` 按 `id` 保存每个 unit 的声明与其 provider 文件引用摘要。摘要只用于发现提供方被替换或清单发生变化，v1 不把摘要不一致当成写入或运行时错误。
 
 作用域为 `project` 的登记项多一个 `project` 字段，记录项目目录的绝对路径。
 

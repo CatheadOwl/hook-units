@@ -63,6 +63,25 @@ The installed carrier entry is always an invocation of the form
 `node <entry> exec --host <host> --unit <id>`. See [`docs/spec/`](docs/spec/)
 for the manifest, runtime, host-profile, CLI, and reconciliation contracts.
 
+## SDK boundary
+
+Source consumers can import the stable SDK boundary from `lib/sdk.js`.
+
+```js
+import { createRuntimeContext } from "./lib/sdk.js";
+
+const context = createRuntimeContext({
+  home: { path: "/tmp/hook-units" },
+  filesystem: { mode: "read-only" },
+  clock: { source: "test" }
+});
+```
+
+The v1 RuntimeContext is a serializable descriptor for `home`, `profiles`,
+`registry`, `filesystem`, `lock`, and `clock`. Provider and unit SHA-256
+summaries are available through the same boundary. Both are additive metadata
+and do not change existing CLI or runtime decisions.
+
 ## Host profiles
 
 Host differences live in [`profiles/`](profiles/). The core implementation does

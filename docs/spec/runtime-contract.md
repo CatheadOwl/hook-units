@@ -1,5 +1,5 @@
 ---
-description: "Specification of the runtime contract v1 — the stdin envelope, environment variables and output forms a provider's hook script sees and produces, anchored on Claude Code's public command-hook contract with two documented extensions"
+description: "Specification of the runtime contract v1 — the stdin envelope, environment variables and output forms a provider's hook script sees and produces, anchored on Claude Code's public command-hook contract with documented extensions"
 ---
 
 # 运行时公共契约 · 规范（v1）
@@ -42,6 +42,23 @@ description: "Specification of the runtime contract v1 — the stdin envelope, e
 ```
 
 `blocking.guarantee` 取 `guaranteed`、`best-effort` 或 `unknown`，`events` 列出能可靠阻断的通用事件。`cwd.source` 说明已知工作目录来自公共信封、宿主原生字段，或未知，`required` 表示宿主在每次调用都应提供它。声明 `requires.blocking` 或 `requires.cwd` 的单元只会落到满足对应能力的宿主，缺少保证时给出 `capability-unavailable` 并拒绝该单元。所有 `general` 单元在入口处都要求非空 cwd，缺失时返回 `unknown-cwd`，不会用 `process.cwd()` 猜测。
+
+**RuntimeContext。** 入口可以在信封的可选 `context` 字段提供版本化的 SDK RuntimeContext。其形状与注入规则见 [SDK RuntimeContext](runtime-context.md)。`context` 描述 home、profiles、registry、filesystem、lock、clock 的边界，不改变顶层 `capabilities` 的含义，也不把可写句柄传给 provider。
+
+**内容摘要。** 入口可以在信封的可选 `contentDigest` 字段提供当前 manifest、provider 和 unit 的 SHA-256 摘要。
+
+```json
+{
+  "contentDigest": {
+    "algorithm": "sha256",
+    "manifest": "sha256:<hex>",
+    "provider": "sha256:<hex>",
+    "unit": "sha256:<hex>"
+  }
+}
+```
+
+摘要是可验证的诊断元数据。provider 摘要覆盖清单 `run` 中以 `{provider}` 指定的文件，unit 摘要还包含该 unit 的规范化声明。v1 不因摘要变化阻断执行，调用方可以把当前摘要与注册表登记的摘要比较。
 
 **事件特有的字段。**
 

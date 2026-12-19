@@ -18,6 +18,7 @@ const readJson = (rel) => JSON.parse(readFileSync(path.join(root, rel), 'utf8'))
 const manifestSchema = compile('schema/hook-units.schema.json')
 const profileSchema = compile('schema/host-profile.schema.json')
 const reportSchema = compile('schema/cli-report.schema.json')
+const runtimeContextSchema = compile('schema/runtime-context.schema.json')
 
 function compile(rel) {
   return ajv.compile(readJson(rel))
@@ -82,6 +83,21 @@ test('the shipped schemas compile as draft 2020-12', () => {
   assert.equal(typeof manifestSchema, 'function')
   assert.equal(typeof profileSchema, 'function')
   assert.equal(typeof reportSchema, 'function')
+  assert.equal(typeof runtimeContextSchema, 'function')
+})
+
+test('the RuntimeContext schema accepts the v1 SDK projection', () => {
+  const context = {
+    version: 1,
+    home: { path: 'D:/hook-units' },
+    profiles: { host: 'zcode', profileVersion: 1 },
+    registry: { path: 'D:/hook-units/registry.json', version: 1 },
+    filesystem: { mode: 'read-only' },
+    lock: { path: 'D:/hook-units/write.lock', held: false },
+    clock: { source: 'system' },
+  }
+  assert.equal(runtimeContextSchema(context), true, ajv.errorsText(runtimeContextSchema.errors))
+  assert.equal(runtimeContextSchema({ version: 2 }), false)
 })
 
 test('the report schema and hand-written validator accept a complete report envelope', () => {
